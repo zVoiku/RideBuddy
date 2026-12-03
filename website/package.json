@@ -2,7 +2,7 @@
   "name": "ridebuddy-website",
   "private": true,
   "type": "module",
-  "description": "Public site of JustDrivers (ridebuddy.co.in). Root is a holding page, /beta is Home, /estimate is the fare estimator, then About, Contact, the city and legal pages; worker/ saves the site's forms and analytics to Cloudflare D1. Its own npm project — the monorepo is deliberately not a workspace.",
+  "description": "Public site of JustDrivers (justdrivers.in). Root is a holding page, /beta is Home, /estimate is the fare estimator, then About, Contact, the city and legal pages; worker/ saves the site's forms and analytics to Cloudflare D1. Its own npm project — the monorepo is deliberately not a workspace.",
   "scripts": {
     "build": "node build.mjs",
     "test": "node test/parity.mjs",

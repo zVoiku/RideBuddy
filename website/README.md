@@ -1,7 +1,8 @@
-# ridebuddy.co.in — the JustDrivers website
+# justdrivers.in — the JustDrivers website
 
-The site of **JustDrivers** (renamed from RideBuddy in December 2026; the address,
-the Worker, the database and the code's own names stay `ridebuddy`, `rb-`, `buddy`).
+The site of **JustDrivers** (renamed from RideBuddy in December 2026). It moved
+from ridebuddy.co.in, which redirects here; the Worker, the database and the
+code's own names stay `ridebuddy`, `rb-`, `buddy`.
 Every page follows the JustDrivers Phase 1 design.
 
 | URL | What | Source |
@@ -613,7 +614,8 @@ day the same way with or without cookies; no IP is stored. The visitor_id is
 for tracing a lead back to how it arrived, not for the counts.
 Crawlers (by user agent), automated browsers (`navigator.webdriver`) and
 browsers marked "Don't count this browser" on `/admin` (an `rb_exclude` cookie
-set only there, for both `ridebuddy.co.in` and `www`) and browsers marked by
+set only there, for the domain it was set on and its `www`: set it again on
+`justdrivers.in`, since the one set on ridebuddy.co.in stays there) and browsers marked by
 `?internal=1` aren't counted. Script
 blockers hide visits, as with any analytics.
 
@@ -885,38 +887,55 @@ the build versions its scripts by itself.
 their text is final (`noindex`). The site's own `robots.txt` blocks no AI
 crawlers: lines that do, at the top of the live file, are Cloudflare's
 managed robots.txt, which it puts before ours. To stop that: the
-`ridebuddy.co.in` zone → Security → Settings → Bot traffic → "Instruct AI
+`justdrivers.in` zone → Security → Settings → Bot traffic → "Instruct AI
 bot traffic with robots.txt" off (older dashboards: Security → Bots,
 "Manage your robots.txt" → "Disable robots.txt configuration"). "Block AI
 bots" on the same page blocks them at the edge whatever `robots.txt` says,
 so set it to allow too if AI search should read the site. Then check
-`https://ridebuddy.co.in/robots.txt`. Submit the sitemap in Google
-Search Console once the site is live. Every page is `lang="en-IN"`, with its
+`https://justdrivers.in/robots.txt`. In Google Search Console, add
+`justdrivers.in`, submit its sitemap, and use **Change of address** on the
+old `ridebuddy.co.in` property. Every page is `lang="en-IN"`, with its
 own title and description, a canonical link on the bare domain, and the
 shared icons and sharing card from `src/shared/head.html` (the logomark as
 32px and 180px PNGs, and `/shared/img/og.jpg`, the Home hero at 1200×630 —
 both made by `build.mjs`; swap in the favicon pack from Drive when it's final).
 
-### The two addresses
+### The addresses
 
-The site's address is `ridebuddy.co.in`; `www.ridebuddy.co.in` sends visitors
-there. Both are set in Cloudflare's dashboard, not in `wrangler.jsonc` (which
-has no `routes`, so a deploy leaves them alone):
+The site's address is `justdrivers.in`. It is set up in Cloudflare's
+dashboard and at the registrar, not in `wrangler.jsonc` (which has no
+`routes`, so a deploy leaves all of this alone):
 
-1. **Custom domains** — Workers & Pages → ridebuddy → Domains → **Add
-   Domain**: `ridebuddy.co.in` and `www.ridebuddy.co.in`. Adding one creates its
-   DNS record and certificate; it fails if the name already has a DNS record,
-   so delete that record (DNS → Records) first. Use Add Domain, not Add Route:
-   a route (like the `*.ridebuddy.co.in/*` one there) only runs the Worker
-   for a name that already has a DNS record, and creates none.
-2. **The redirect** — the `ridebuddy.co.in` zone → Rules → Redirect Rules,
-   template "Redirect from WWW to root": `http.host eq "www.ridebuddy.co.in"`
-   → `concat("https://ridebuddy.co.in", http.request.uri.path)`, 301, query
-   string kept. Redirect Rules run before the Worker, so one address serves
-   the pages, the forms and the analytics.
+1. **The zone** — `justdrivers.in` is a Cloudflare site (Free plan), its
+   nameservers at the registrar (GoDaddy) set to the two Cloudflare gives it.
+2. **Custom domains** — Workers & Pages → ridebuddy → Settings → Domains &
+   Routes → **Add** → Custom domain: `justdrivers.in` and
+   `www.justdrivers.in`. Adding one creates its DNS record and certificate; it
+   fails if the name already has an A, AAAA or CNAME record, so delete that
+   record (DNS → Records) first — never the MX or TXT records email needs. Use
+   a custom domain, not a route: a route only runs the Worker for a name that
+   already has a DNS record, and creates none.
+3. **www → root** — the `justdrivers.in` zone → Rules → Redirect Rules,
+   template "Redirect from WWW to root": `http.host eq "www.justdrivers.in"`
+   → `concat("https://justdrivers.in", http.request.uri.path)`, 301, query
+   string kept.
+4. **The old address** — `ridebuddy.co.in` and `www.ridebuddy.co.in` stay
+   custom domains of the Worker (so their DNS records and certificates stay),
+   and the `ridebuddy.co.in` zone's Redirect Rule sends both to
+   `concat("https://justdrivers.in", http.request.uri.path)`, 301, query
+   string kept: every old link — a shared `/contact/#apply` included — lands
+   on the same page at the new address. Redirect Rules run before the Worker.
+5. **tendwell.in**, the company's domain, forwards to `https://justdrivers.in`
+   (domain forwarding at the registrar, 301).
+6. **Email** — support@justdrivers.in needs a mailbox or a forward; Cloudflare
+   Email Routing (the `justdrivers.in` zone → Email → Email Routing) can
+   forward it to an existing inbox, adding its own MX and TXT records.
 
-The pages' `og:url` uses `ridebuddy.co.in`, and the Maps key's referrers must
-allow `ridebuddy.co.in/*`.
+The pages' canonical links, `og:url` and `og:image` use `justdrivers.in`.
+The Maps key's referrers must allow `justdrivers.in/*` and
+`www.justdrivers.in/*`, and keep `ridebuddy.co.in/*` and
+`www.ridebuddy.co.in/*`: `test/verify.mjs` serves the build as
+`www.ridebuddy.co.in` (`VERIFY_HOST`).
 
 ## Known limitations
 
@@ -955,11 +974,6 @@ allow `ridebuddy.co.in/*`.
   `src/_headers` and `src/robots.txt`). Its first step still says "A specific
   fare in seconds — right here on this page.", as the design does, though the
   estimator is a page of its own.
-- **The name changed, the address didn't.** The site says JustDrivers and
-  support@justdrivers.in, but lives at ridebuddy.co.in; moving to
-  justdrivers.in means adding that domain to the Worker in Cloudflare, to the
-  Maps key's allowed websites, and changing the canonical and sharing
-  addresses (and `VERIFY_HOST` in the tests).
 - The map uses the classic `google.maps.Marker`; moving to Advanced Markers
   needs a Map ID from the Cloud console.
 - Routing uses `google.maps.DirectionsService`, the browser twin of the

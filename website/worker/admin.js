@@ -151,12 +151,14 @@ function campaignLink(url) {
 
 /**
  * Stop or resume counting this browser: a cookie on the admin's own browser,
- * for both ridebuddy.co.in and www, that /api/e drops beacons for. Visitors
- * never get it.
+ * for the whole domain it was set on (justdrivers.in, or ridebuddy.co.in from
+ * before the move) and its www, that /api/e drops beacons for. Visitors never
+ * get it.
  */
 function exclude(url) {
   const on = url.searchParams.get('on') === '1';
-  const domain = /(^|\.)ridebuddy\.co\.in$/.test(url.hostname) ? '; Domain=ridebuddy.co.in' : '';
+  const site = url.hostname.match(/(?:^|\.)(justdrivers\.in|ridebuddy\.co\.in)$/);
+  const domain = site ? `; Domain=${site[1]}` : '';
   const secure = url.protocol === 'https:' ? '; Secure' : '';
   const cookie = `rb_exclude=${on ? '1' : ''}; Path=/; Max-Age=${on ? 5 * 365 * 86400 : 0}; HttpOnly; SameSite=Lax${secure}${domain}`;
   return new Response(null, {
