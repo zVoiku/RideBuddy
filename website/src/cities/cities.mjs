@@ -8,7 +8,7 @@
  * What the design measured by hand comes from Google instead: each trip's
  * distance and drive time from the city's pickup point (routes.json, written by
  * test/measure-routes.mjs through the live estimator), and its "From" fare, the
- * estimator's own for a 9 AM pickup with the Buddy's stay included
+ * estimator's own for a 9 AM pickup with the driver's stay included
  * (fare-engine.js). A tip's opening drive time ({time}) and the Amritsar day
  * trip's "Start back by" ({back}) are filled in from the same measurements.
  */
@@ -24,20 +24,20 @@ export const CITY_PAGES = {
     name: 'Chandigarh', pickup: 'Sector 17, Chandigarh',
     eyebrow: 'Outstation trips from Chandigarh',
     h1: 'A driver for your own car in Chandigarh.',
-    sub: 'A verified, trained Buddy drives your car to Shimla, Kasauli, Manali or Delhi. Booking opens soon. See your fare today.',
-    intro: 'Skip the cab. Hire a driver for your own car and travel the way you already like to: your seats, your music, your family. Your Buddy is verified, trained and rated after every trip.',
+    sub: 'A verified, trained driver takes you to Shimla, Kasauli, Manali or Delhi in your own car. Booking opens soon. See your fare today.',
+    intro: 'Skip the cab. Hire a driver for your own car and travel the way you already like to: your seats, your music, your family. Your driver is verified, trained and rated after every trip.',
     routesH2: 'Popular trips from Chandigarh.',
     routesIntro: 'An outstation driver for every trip from Chandigarh, priced before you go. Pick a trip to see your exact fare.',
     fareNote: 'Fares are estimates for a 9 AM pickup from Sector 17. Your fare depends on your pickup point, dates and time. Estimates are indicative, not a quote.',
-    step2: 'Your Buddy arrives at your door in Chandigarh. Background-checked. Rated by customers.',
+    step2: 'Your driver arrives at your door in Chandigarh. Background-checked. Rated by customers.',
     pickupsH2: 'Pickups across Chandigarh.',
-    pickupsLine: 'Your Buddy meets you at your door, in any sector of Chandigarh.',
-    actingLine: 'Need an acting driver or a personal driver for one trip, not a full-time hire? Your Buddy drives your car for the days you travel, and only those.',
+    pickupsLine: 'Your driver meets you at your door, in any sector of Chandigarh.',
+    actingLine: 'Need an acting driver or a personal driver for one trip, not a full-time hire? Book one for the days you travel, and only those.',
     routes: [
       { id: 'shimla', dest: 'Shimla', type: 'Same-day round trip', line: 'Chandigarh to Shimla and back, in your own car. Home the same evening.' },
       { id: 'kasauli', dest: 'Kasauli', type: 'Same-day round trip', line: 'A day in the pines. Lunch in Kasauli, home by dinner.' },
-      { id: 'manali', dest: 'Manali', type: '3-day round trip', line: 'Eight hours of hill road. Your Buddy drives it, you watch it.' },
-      { id: 'delhi', dest: 'Delhi', type: 'One-way', line: "One-way to Delhi. Your Buddy's journey home is already in the fare." },
+      { id: 'manali', dest: 'Manali', type: '3-day round trip', line: 'Eight hours of hill road. Your driver handles it, you watch it.' },
+      { id: 'delhi', dest: 'Delhi', type: 'One-way', line: "One-way to Delhi. Your driver's journey home is already in the fare." },
     ],
     tips: [
       { id: 'shimla', body: 'Snow weekends, December to February, bring slow traffic past Solan. Leave by 7 AM. Leaving at 6 AM or later also keeps the night charge off your fare.' },
@@ -52,20 +52,20 @@ export const CITY_PAGES = {
     name: 'Mohali', pickup: 'Phase 7, Mohali',
     eyebrow: 'Outstation trips from Mohali',
     h1: 'A driver for your own car in Mohali.',
-    sub: 'A verified, trained Buddy drives your car to Shimla, Amritsar, Dharamshala or Delhi. Booking opens soon. See your fare today.',
-    intro: 'Hire a driver for your own car and keep the trip yours: your seats, your music, your stops on the way. From Aerocity to Phase 11, your Buddy is verified, trained and rated after every trip.',
+    sub: 'A verified, trained driver takes you to Shimla, Amritsar, Dharamshala or Delhi in your own car. Booking opens soon. See your fare today.',
+    intro: 'Hire a driver for your own car and keep the trip yours: your seats, your music, your stops on the way. From Aerocity to Phase 11, your driver is verified, trained and rated after every trip.',
     routesH2: 'Popular trips from Mohali.',
     routesIntro: 'An outstation driver for the hills, the Golden Temple or the capital, priced before you go. Pick a trip to see your exact fare.',
     fareNote: 'Fares are estimates for a 9 AM pickup from Phase 7. Your fare depends on your pickup point, dates and time. Estimates are indicative, not a quote.',
-    step2: 'Your Buddy arrives at your door in Mohali. Background-checked. Rated by customers.',
+    step2: 'Your driver arrives at your door in Mohali. Background-checked. Rated by customers.',
     pickupsH2: 'Pickups across Mohali.',
-    pickupsLine: 'Your Buddy meets you at your door, from Aerocity to Phase 11.',
-    actingLine: 'Looking for an acting driver or a personal driver in Mohali for a single trip? Your Buddy drives your car for the days you travel, and only those.',
+    pickupsLine: 'Your driver meets you at your door, from Aerocity to Phase 11.',
+    actingLine: 'Looking for an acting driver or a personal driver in Mohali for a single trip? Book one for the days you travel, and only those.',
     routes: [
       { id: 'shimla', dest: 'Shimla', type: 'Same-day round trip', line: 'Up through Pinjore and Solan and back, in your own car. Home the same evening.' },
-      { id: 'amritsar', dest: 'Amritsar', type: 'Same-day round trip', line: 'Golden Temple darshan in a day. Your Buddy drives both ways.' },
+      { id: 'amritsar', dest: 'Amritsar', type: 'Same-day round trip', line: 'Golden Temple darshan in a day. Your driver handles both ways.' },
       { id: 'dharamshala', dest: 'Dharamshala', type: '2-day round trip', line: 'Via Ropar and Una to the Dhauladhars. A night up there, home the next day.' },
-      { id: 'delhi', dest: 'Delhi', type: 'One-way', line: "One-way to Delhi. Your Buddy's journey home is already in the fare." },
+      { id: 'delhi', dest: 'Delhi', type: 'One-way', line: "One-way to Delhi. Your driver's journey home is already in the fare." },
     ],
     tips: [
       { id: 'shimla', body: 'From Mohali, take the Zirakpur–Pinjore road and leave by 7 AM. Snow weekends, December to February, slow traffic past Solan. Leaving at 6 AM or later keeps the night charge off your fare.' },
@@ -80,20 +80,20 @@ export const CITY_PAGES = {
     name: 'Panchkula', pickup: 'Sector 5, Panchkula',
     eyebrow: 'Outstation trips from Panchkula',
     h1: 'A driver for your own car in Panchkula.',
-    sub: 'A verified, trained Buddy drives your car to Shimla, Kasauli, Mussoorie or Delhi. Booking opens soon. See your fare today.',
-    intro: 'The hills start at Pinjore, and so does the drive. Hire a driver for your own car and sit back from the first bend: your seats, your music, your family. Your Buddy is verified, trained and rated after every trip.',
+    sub: 'A verified, trained driver takes you to Shimla, Kasauli, Mussoorie or Delhi in your own car. Booking opens soon. See your fare today.',
+    intro: 'The hills start at Pinjore, and so does the drive. Hire a driver for your own car and sit back from the first bend: your seats, your music, your family. Your driver is verified, trained and rated after every trip.',
     routesH2: 'Popular trips from Panchkula.',
     routesIntro: 'An outstation driver for the Shivalik roads and beyond, priced before you go. Pick a trip to see your exact fare.',
     fareNote: 'Fares are estimates for a 9 AM pickup from Sector 5. Your fare depends on your pickup point, dates and time. Estimates are indicative, not a quote.',
-    step2: 'Your Buddy arrives at your door in Panchkula. Background-checked. Rated by customers.',
+    step2: 'Your driver arrives at your door in Panchkula. Background-checked. Rated by customers.',
     pickupsH2: 'Pickups across Panchkula.',
-    pickupsLine: 'Your Buddy meets you at your door, from Sector 2 to Mansa Devi Complex and Pinjore.',
-    actingLine: 'Need an acting driver or a personal driver in Panchkula for one trip? Your Buddy drives your car for the days you travel, and only those.',
+    pickupsLine: 'Your driver meets you at your door, from Sector 2 to Mansa Devi Complex and Pinjore.',
+    actingLine: 'Need an acting driver or a personal driver in Panchkula for one trip? Book one for the days you travel, and only those.',
     routes: [
       { id: 'shimla', dest: 'Shimla', type: 'Same-day round trip', line: 'Pinjore, Parwanoo, Solan, Shimla. Back down the same evening, in your own car.' },
       { id: 'kasauli', dest: 'Kasauli', type: 'Same-day round trip', line: 'The closest hill day out. Up by mid-morning, home before dark.' },
       { id: 'mussoorie', dest: 'Mussoorie', type: '2-day round trip', line: 'Via Paonta Sahib and Dehradun. A night on the Mall Road, home the next day.' },
-      { id: 'delhi', dest: 'Delhi', type: 'One-way', line: "One-way to Delhi. Your Buddy's journey home is already in the fare." },
+      { id: 'delhi', dest: 'Delhi', type: 'One-way', line: "One-way to Delhi. Your driver's journey home is already in the fare." },
     ],
     tips: [
       { id: 'shimla', body: 'From Panchkula you skip the city traffic and join the Kalka highway at Pinjore. Leave by 7 AM. On snow weekends, December to February, expect slow traffic past Solan.' },
@@ -108,20 +108,20 @@ export const CITY_PAGES = {
     name: 'Zirakpur', pickup: 'VIP Road, Zirakpur',
     eyebrow: 'Outstation trips from Zirakpur',
     h1: 'A driver for your own car in Zirakpur.',
-    sub: 'A verified, trained Buddy drives your car to Delhi, Shimla, Rishikesh or Manali. Booking opens soon. See your fare today.',
-    intro: 'Zirakpur sits where the Delhi, Shimla and Patiala roads meet, so most trips start right outside your gate. Hire a driver for your own car and let your Buddy take the wheel. Every Buddy is verified, trained and rated after every trip.',
+    sub: 'A verified, trained driver takes you to Delhi, Shimla, Rishikesh or Manali in your own car. Booking opens soon. See your fare today.',
+    intro: 'Zirakpur sits where the Delhi, Shimla and Patiala roads meet, so most trips start right outside your gate. Hire a driver for your own car and let your driver take the wheel. Every driver is verified, trained and rated after every trip.',
     routesH2: 'Popular trips from Zirakpur.',
     routesIntro: 'An outstation driver for the highway, the hills and the Ganga, priced before you go. Pick a trip to see your exact fare.',
     fareNote: 'Fares are estimates for a 9 AM pickup from VIP Road. Your fare depends on your pickup point, dates and time. Estimates are indicative, not a quote.',
-    step2: 'Your Buddy arrives at your door in Zirakpur. Background-checked. Rated by customers.',
+    step2: 'Your driver arrives at your door in Zirakpur. Background-checked. Rated by customers.',
     pickupsH2: 'Pickups across Zirakpur.',
-    pickupsLine: 'Your Buddy meets you at your door, from VIP Road to Dhakoli and Baltana.',
-    actingLine: 'Looking for an acting driver or a personal driver in Zirakpur for one long drive? Your Buddy drives your car for the days you travel, and only those.',
+    pickupsLine: 'Your driver meets you at your door, from VIP Road to Dhakoli and Baltana.',
+    actingLine: 'Looking for an acting driver or a personal driver in Zirakpur for one long drive? Book one for the days you travel, and only those.',
     routes: [
-      { id: 'delhi', dest: 'Delhi', type: 'One-way', line: "Straight down NH-44 from your door. Your Buddy's journey home is already in the fare." },
+      { id: 'delhi', dest: 'Delhi', type: 'One-way', line: "Straight down NH-44 from your door. Your driver's journey home is already in the fare." },
       { id: 'shimla', dest: 'Shimla', type: 'Same-day round trip', line: 'Up the Kalka highway and back, in your own car. Home the same evening.' },
       { id: 'rishikesh', dest: 'Rishikesh', type: '2-day round trip', line: 'Evening aarti at the ghats, a night by the river, home the next day.' },
-      { id: 'manali', dest: 'Manali', type: '3-day round trip', line: 'The long hill road, three days, one Buddy who knows it.' },
+      { id: 'manali', dest: 'Manali', type: '3-day round trip', line: 'The long hill road, three days, one driver who knows it.' },
     ],
     tips: [
       { id: 'delhi', body: "{time} on NH-44. Leave after 5:45 AM and arrive before 10:15 PM, and there's no night charge. Weekday mornings past Panipat are the slowest stretch." },
@@ -136,19 +136,19 @@ export const CITY_PAGES = {
     name: 'Kharar', pickup: 'Sunny Enclave, Kharar',
     eyebrow: 'Outstation trips from Kharar',
     h1: 'A driver for your own car in Kharar.',
-    sub: 'A verified, trained Buddy drives your car to Manali, Dalhousie, Amritsar or Shimla. Booking opens soon. See your fare today.',
-    intro: 'From Kharar the Manali highway is minutes away and Amritsar is a straight run west. Hire a driver for your own car and keep the trip yours: your seats, your music, your stops. Your Buddy is verified, trained and rated after every trip.',
+    sub: 'A verified, trained driver takes you to Manali, Dalhousie, Amritsar or Shimla in your own car. Booking opens soon. See your fare today.',
+    intro: 'From Kharar the Manali highway is minutes away and Amritsar is a straight run west. Hire a driver for your own car and keep the trip yours: your seats, your music, your stops. Your driver is verified, trained and rated after every trip.',
     routesH2: 'Popular trips from Kharar.',
     routesIntro: 'An outstation driver for the Himachal valleys and Punjab, priced before you go. Pick a trip to see your exact fare.',
     fareNote: 'Fares are estimates for a 9 AM pickup from Sunny Enclave. Your fare depends on your pickup point, dates and time. Estimates are indicative, not a quote.',
-    step2: 'Your Buddy arrives at your door in Kharar. Background-checked. Rated by customers.',
+    step2: 'Your driver arrives at your door in Kharar. Background-checked. Rated by customers.',
     pickupsH2: 'Pickups across Kharar.',
-    pickupsLine: 'Your Buddy meets you at your door, from Sunny Enclave to Gillco Valley and Landran Road.',
-    actingLine: 'Need an acting driver or a personal driver in Kharar for one trip, not a monthly hire? Your Buddy drives your car for the days you travel, and only those.',
+    pickupsLine: 'Your driver meets you at your door, from Sunny Enclave to Gillco Valley and Landran Road.',
+    actingLine: 'Need an acting driver or a personal driver in Kharar for one trip, not a monthly hire? Book one for the days you travel, and only those.',
     routes: [
-      { id: 'manali', dest: 'Manali', type: '3-day round trip', line: 'Kharar is already on the Manali road. Your Buddy drives the climb, you watch it.' },
-      { id: 'dalhousie', dest: 'Dalhousie', type: '3-day round trip', line: 'Pines, old churches and Khajjiar a short drive away. Three days, one Buddy.' },
-      { id: 'amritsar', dest: 'Amritsar', type: 'Same-day round trip', line: 'Golden Temple darshan in a day. Your Buddy drives both ways.' },
+      { id: 'manali', dest: 'Manali', type: '3-day round trip', line: 'Kharar is already on the Manali road. Your driver takes the climb, you watch it.' },
+      { id: 'dalhousie', dest: 'Dalhousie', type: '3-day round trip', line: 'Pines, old churches and Khajjiar a short drive away. Three days, one driver.' },
+      { id: 'amritsar', dest: 'Amritsar', type: 'Same-day round trip', line: 'Golden Temple darshan in a day. Your driver handles both ways.' },
       { id: 'shimla', dest: 'Shimla', type: 'Same-day round trip', line: 'Shimla and back in your own car. Home the same evening.' },
     ],
     tips: [
@@ -165,20 +165,20 @@ export const CITY_PAGES = {
     name: 'New Chandigarh', pickup: 'Mullanpur Garibdass',
     eyebrow: 'Outstation trips from New Chandigarh',
     h1: 'A driver for your own car in New Chandigarh.',
-    sub: 'A verified, trained Buddy drives your car to Manali, Dharamshala, Kasauli or Delhi. Booking opens soon. See your fare today.',
-    intro: 'Mullanpur sits at the foot of the Shivaliks, so the hills are closer than the city. Hire a driver for your own car and start the trip from your door: your seats, your music, your family. Your Buddy is verified, trained and rated after every trip.',
+    sub: 'A verified, trained driver takes you to Manali, Dharamshala, Kasauli or Delhi in your own car. Booking opens soon. See your fare today.',
+    intro: 'Mullanpur sits at the foot of the Shivaliks, so the hills are closer than the city. Hire a driver for your own car and start the trip from your door: your seats, your music, your family. Your driver is verified, trained and rated after every trip.',
     routesH2: 'Popular trips from New Chandigarh.',
     routesIntro: 'An outstation driver for the hills on your doorstep and the capital beyond, priced before you go. Pick a trip to see your exact fare.',
     fareNote: 'Fares are estimates for a 9 AM pickup from Mullanpur. Your fare depends on your pickup point, dates and time. Estimates are indicative, not a quote.',
-    step2: 'Your Buddy arrives at your door in New Chandigarh. Background-checked. Rated by customers.',
+    step2: 'Your driver arrives at your door in New Chandigarh. Background-checked. Rated by customers.',
     pickupsH2: 'Pickups across New Chandigarh.',
-    pickupsLine: 'Your Buddy meets you at your door, from Mullanpur to Eco City and DLF Hyde Park.',
-    actingLine: 'Looking for an acting driver or a personal driver in New Chandigarh for one trip? Your Buddy drives your car for the days you travel, and only those.',
+    pickupsLine: 'Your driver meets you at your door, from Mullanpur to Eco City and DLF Hyde Park.',
+    actingLine: 'Looking for an acting driver or a personal driver in New Chandigarh for one trip? Book one for the days you travel, and only those.',
     routes: [
-      { id: 'manali', dest: 'Manali', type: '3-day round trip', line: 'Out via Kurali and Kiratpur, up through Mandi. Your Buddy drives it, you watch it.' },
+      { id: 'manali', dest: 'Manali', type: '3-day round trip', line: 'Out via Kurali and Kiratpur, up through Mandi. Your driver handles it, you watch it.' },
       { id: 'dharamshala', dest: 'Dharamshala', type: '2-day round trip', line: 'Via Ropar and Una to the Dhauladhars. A night up there, home the next day.' },
       { id: 'kasauli', dest: 'Kasauli', type: 'Same-day round trip', line: 'A day in the pines. Lunch in Kasauli, home by dinner.' },
-      { id: 'delhi', dest: 'Delhi', type: 'One-way', line: "One-way to Delhi. Your Buddy's journey home is already in the fare." },
+      { id: 'delhi', dest: 'Delhi', type: 'One-way', line: "One-way to Delhi. Your driver's journey home is already in the fare." },
     ],
     tips: [
       { id: 'manali', body: '{time} via Kurali, Kiratpur, Bilaspur and Mandi, with no city traffic to clear first. Leave by 7 AM to arrive in daylight. In the monsoon, check the Mandi–Kullu road first.' },
@@ -235,7 +235,7 @@ export function startBackBy(min) {
 
 /**
  * A trip's fare at the estimator: one way, or a round trip of the card's days,
- * from a 9 AM pickup, the Buddy's stay included. `km` and `min` are one way.
+ * from a 9 AM pickup, the driver's stay included. `km` and `min` are one way.
  * The date only names a day; the fare doesn't depend on it.
  */
 export function fromFare(route, { km, min }) {
@@ -300,5 +300,5 @@ export function cityTips(slug, measured) {
 }
 
 /** The page's title and description: what search shows. */
-export const cityTitle = (slug) => `Driver for your own car in ${CITY_PAGES[slug].name} · RideBuddy`;
+export const cityTitle = (slug) => `Driver for your own car in ${CITY_PAGES[slug].name} · JustDrivers`;
 export const cityDescription = (slug) => CITY_PAGES[slug].sub;

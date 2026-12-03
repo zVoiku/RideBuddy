@@ -1,6 +1,6 @@
 /* global React */
 /**
- * Apply to be a Buddy — an individual Buddy or a driver agency — in Hindi
+ * Apply to Drive — as an individual driver or a driver agency — in Hindi
  * first, or English (DS04, W08/B01, B02/B03; copy in shared/buddy.mjs). Saved
  * by the Worker (POST /api/buddy -> D1) after the one-time code, with the
  * consent the applicant ticked, its wording's version and the language. The
@@ -11,7 +11,7 @@
  * boxes, then Verify & Submit.
  */
 import {
-  BUDDY_COPY, CONSENT_VERSION, WHATSAPP_GLYPH, getBuddyLang, onBuddyLang, setBuddyLang, whatsappUrl,
+  BUDDY_COPY, CONSENT_VERSION, LANG_NAMES, WHATSAPP_GLYPH, getBuddyLang, onBuddyLang, setBuddyLang, whatsappUrl,
 } from './buddy.mjs';
 import {
   Button, Chip, Dialog, DialogHead, Done, Honeypot, Input, MOBILE, OtpBoxes, PRIVACY, PhoneField, TERMS, track, useCodeForm,
@@ -23,19 +23,19 @@ const FLEET = ['1–5', '6–20', '21–50', '50+'];
 const EMAIL = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
 const GSTIN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
-/** The visitor's Buddy language, following any change (a band's switch, another tab). */
+/** The visitor's language for the partner flow, following any change (a band's switch, another tab). */
 function useBuddyLang() {
   const [lang, setLang] = useState(getBuddyLang);
   useEffect(() => onBuddyLang(setLang), []);
   return lang;
 }
 
-/** हिंदी | English, as a band's (buddy.mjs toggleHtml). */
+/** हि | EN, as a band's (buddy.mjs toggleHtml). */
 function LangToggle({ lang }) {
-  const btn = (l, label) => (
-    <button type="button" lang={l} aria-pressed={lang === l} onClick={() => setBuddyLang(l)} data-rb-label={`Language: ${l === 'hi' ? 'Hindi' : 'English'}`}>{label}</button>
+  const btn = (l) => (
+    <button type="button" lang={l} aria-label={LANG_NAMES[l][1]} aria-pressed={lang === l} onClick={() => setBuddyLang(l)} data-rb-label={`Language: ${l === 'hi' ? 'Hindi' : 'English'}`}>{LANG_NAMES[l][0]}</button>
   );
-  return <div className="rb-langtoggle" role="group" aria-label="भाषा / Language">{btn('hi', 'हिंदी')}{btn('en', 'English')}</div>;
+  return <div className="rb-langtoggle" role="group" aria-label="भाषा / Language">{btn('hi')}{btn('en')}</div>;
 }
 
 /** One of the two "Applying as" cards. */
@@ -84,7 +84,7 @@ function codeTrouble(T, r) {
   return T.err.saveFailed;
 }
 
-/** The Buddy application pop-up. Like the waitlist's, it keeps what was typed while closed. */
+/** The partner application pop-up. Like the waitlist's, it keeps what was typed while closed. */
 export function ApplyPopup({ open, onClose }) {
   const lang = useBuddyLang();
   const T = BUDDY_COPY[lang];
@@ -156,7 +156,7 @@ export function ApplyPopup({ open, onClose }) {
     track('buddy_interest_submitted', { buddy_interest_id: r.buddy_interest_id || null, type: agency ? 'agency' : 'individual', language: lang });
   };
 
-  // Done: the form is new again, as an individual Buddy's (N9).
+  // Done: the form is new again, as an individual driver's (N9).
   const done = () => { setType('individual'); onClose(); };
 
   if (!open) return null;

@@ -41,7 +41,7 @@ const PHONE_ERROR = 'Enter a valid mobile number.';
 const CONSENT_ERROR = 'Tick the box to join the waitlist.';
 const WAITLIST_JOINED = "You're on the waitlist. One message when booking opens.";
 // PRD 6.3's refusals (audit F04, W04).
-const TOO_SHORT = 'RideBuddy is for outstation trips. Pick a destination 40 km or more away.';
+const TOO_SHORT = 'JustDrivers is for outstation trips. Pick a destination 40 km or more away.';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** Today + n days in IST, as the date fields take it, and as the waitlist confirmation shows it. */
 const istDay = (n) => new Date(Date.now() + (330 + n * 1440) * 60000).toISOString().slice(0, 10);
@@ -54,8 +54,8 @@ const conds = (page) => page.locator('.rb-conds li').allTextContents().then((l) 
 const TOLLS = 'Tolls are extra, paid by you on the road.';
 const EXTRA_TIME = 'Extra time is ₹1.99 a minute, added to the final fare.';
 const NIGHT = 'Includes a night charge. Your trip runs between 10 PM and 6 AM.';
-const REST_STOP = 'This trip needs more than 12 hours of driving. Your Buddy needs rest for a safe trip. The fare includes a rest stop.';
-const DRIVE_THROUGH = 'Driving through without a rest stop. You and your Buddy both agree before the trip.';
+const REST_STOP = 'This trip needs more than 12 hours of driving. Your driver needs rest for a safe trip. The fare includes a rest stop.';
+const DRIVE_THROUGH = 'Driving through without a rest stop. You and your driver both agree before the trip.';
 
 function backendTotal(inputs) {
   const script = `
@@ -408,7 +408,7 @@ async function main() {
     await page.setViewportSize({ width: 1280, height: 1000 });
     check(narrow.alike && narrow.oneLine && narrow.stacked, `…and on a 360px phone, one under the other, each on one line (${JSON.stringify(narrow)})`);
     const oneConds = await conds(page);
-    check(JSON.stringify(oneConds) === JSON.stringify(["Includes 12 hours of your Buddy's time from pickup.", "Includes your Buddy's food.", TOLLS, EXTRA_TIME]),
+    check(JSON.stringify(oneConds) === JSON.stringify(["Includes 12 hours of your driver's time from pickup.", "Includes your driver's food.", TOLLS, EXTRA_TIME]),
       `one way, 9 AM: the §2.4 lines (${oneConds.join(' | ')})`);
     check((await page.locator('.rb-disclaimer').textContent()).trim() === DISCLAIMER, 'the disclaimer under the fare');
 
@@ -512,7 +512,7 @@ async function main() {
     check(roundTiles === `Trip type: Round Trip | Trip duration: 3 days | Est. distance: ${(2 * each).toLocaleString('en-IN')} km`,
       `round trip: the type, its 3 days and the whole trip's distance, both ways (${roundTiles})`);
     const roundConds = await conds(page);
-    check(roundConds[0] === "Includes 12 hours of your Buddy's time from pickup." && roundConds.includes("Includes your Buddy's stay for 2 nights."),
+    check(roundConds[0] === "Includes 12 hours of your driver's time from pickup." && roundConds.includes("Includes your driver's stay for 2 nights."),
       `round trip: 12 hours from pickup (no "on each of the N days"), and the stay for 2 nights (${roundConds.slice(0, 3).join(' | ')})`);
 
     // A long drive (§1C): Jaipur and back the same day is about 18 hours of
@@ -659,10 +659,10 @@ async function main() {
     const contactShown = await contact.waitForSelector('#rb-contact-phone', { timeout: 30000 }).then(() => true).catch(() => false);
     check(new URL(contact.url()).pathname === '/contact/' && contactShown, `an old /beta/#contact link opens /contact/ (${new URL(contact.url()).pathname})`);
     const contactText = await contact.evaluate(() => document.body.innerText);
-    check(contactText.includes('Write to us.') && await contact.locator('.rb-email a').getAttribute('href') === 'mailto:support@ridebuddy.co.in'
+    check(contactText.includes('Get in touch.') && await contact.locator('.rb-email a').getAttribute('href') === 'mailto:support@justdrivers.in'
       && contactText.includes('Verify your mobile number. One message when booking opens. Nothing else.') && !contactText.includes('One message when the app is live')
       && contactText.includes(BUDDY_COPY.hi.bandTitle) && contactText.includes(BUDDY_COPY.hi.contactLine),
-      'Contact: "Write to us.", the email, the waitlist card with About\'s line (C03), and "Become a Buddy", in Hindi first (DS04)');
+      'Contact: "Get in touch.", support@justdrivers.in, the waitlist card with About\'s line (C03), and "Become a partner", in Hindi first (DS04)');
     await contact.screenshot({ path: path.join(SHOTS, 'contact.png'), fullPage: true });
     const contactForm = contact.locator('#rb-contact-waitlist');
     await contact.fill('#rb-contact-phone', '12345');
@@ -697,9 +697,10 @@ async function main() {
     await about.evaluate(() => document.fonts.ready);
     await about.screenshot({ path: path.join(SHOTS, 'about.png'), fullPage: true });
     const aboutText = await about.evaluate(() => document.body.innerText);
-    check(['Your own car, driven for you.', 'What RideBuddy is'.toUpperCase(), 'What you can do today.', 'When booking opens.', 'Verified.', 'Trained.', 'Rated.', 'Priced upfront.', 'Questions, answered.',
-      'Plan the trip now. Book it soon.'].every((t) => aboutText.includes(t)) && !/police/i.test(aboutText),
-      'About: the design\'s sections, closing band included; Buddies are "verified", never "police-verified"');
+    check(['Your own car, driven for you.', 'What JustDrivers is'.toUpperCase(), 'What you can do today.', 'When booking opens.', 'Verified.', 'Trained.', 'Rated.', 'Priced upfront.', 'Questions, answered.',
+      'Plan the trip now. Book it soon.', 'JustDrivers will connect you with a verified, trained driver', 'You rate your driver after every trip.'].every((t) => aboutText.includes(t))
+      && !/police|Buddy|RideBuddy/i.test(aboutText),
+      'About: the JustDrivers design\'s sections, closing band included; drivers are "verified", never "police-verified", and never Buddies');
     const faqOpen = () => about.$$eval('.rb-faq details', (ds) => ds.map((d) => d.open));
     let faq = await faqOpen();
     check(faq.length === 8 && faq[0] && faq.slice(1).every((o) => !o), `About FAQ: 8 questions, the first one open (${faq.map(Number).join('')})`);
@@ -737,7 +738,7 @@ async function main() {
     check(new URL(about.url()).pathname === '/contact/', 'Back returns to the Contact page');
     await about.close();
 
-    // /beta is Home: plain /beta/, and old links to its other pages go on to theirs.
+    // /beta is Home (src/home, the JustDrivers design): plain /beta/, and old links into the old artboard's pages go on to theirs.
     const beta = await ctx.newPage();
     beta.on('pageerror', (e) => errors.push('PAGEERROR /beta ' + String(e).slice(0, 200)));
     beta.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
@@ -745,34 +746,48 @@ async function main() {
     await beta.waitForURL('**/about/', { timeout: 15000 }).catch(() => {});
     check(new URL(beta.url()).pathname === '/about/', `an old /beta/#about link opens /about/ (${new URL(beta.url()).pathname})`);
     await beta.goto(`${ORIGIN}/beta/`, { waitUntil: 'networkidle' });
-    check(!!(await beta.waitForSelector('#home-hero', { timeout: 30000 }).catch(() => null)), 'Home is plain /beta/');
+    check(!!(await beta.waitForSelector('.rb-hero--home h1', { timeout: 30000 }).catch(() => null)), 'Home is plain /beta/');
+    await beta.waitForSelector('header nav', { timeout: 30000 }).catch(() => {});
+    await beta.evaluate(() => document.fonts.ready);
+    await beta.screenshot({ path: path.join(SHOTS, 'home.png'), fullPage: true });
     const betaHrefs = await beta.$$eval('header nav a', (as) => as.map((a) => `${a.textContent.trim()}=${a.getAttribute('href')}`).join(' '));
     check(betaHrefs === 'Home=/beta/ About=/about/ Contact=/contact/', `/beta's header leads to the pages of their own (${betaHrefs})`);
+    const PARTNER = BUDDY_COPY.hi.footerLink;
     const footHrefs = await beta.$$eval('footer a', (as) => Object.fromEntries(as.map((a) => [a.textContent.trim(), a.getAttribute('href')])));
-    check(footHrefs.About === '/about/' && footHrefs.Contact === '/contact/' && footHrefs['Buddy बनें'] === '/contact/#apply' && footHrefs.Terms === '/terms/' && footHrefs.Privacy === '/privacy/',
-      `…and so does its footer, Terms and Privacy included (W09), "Buddy बनें" in Hindi first (DS02) (About ${footHrefs.About}, Contact ${footHrefs.Contact}, Buddy बनें ${footHrefs['Buddy बनें']}, Terms ${footHrefs.Terms}, Privacy ${footHrefs.Privacy})`);
+    check(footHrefs.About === '/about/' && footHrefs.Contact === '/contact/' && footHrefs[PARTNER] === '/contact/#apply' && footHrefs.Terms === '/terms/' && footHrefs.Privacy === '/privacy/',
+      `…and so does its footer, Terms and Privacy included (W09), "${PARTNER}" in Hindi (About ${footHrefs.About}, Contact ${footHrefs.Contact}, ${PARTNER} ${footHrefs[PARTNER]}, Terms ${footHrefs.Terms}, Privacy ${footHrefs.Privacy})`);
     const betaFoot = (await beta.locator('footer').innerText()).replace(/\s+/g, ' ');
     const colAt = ['PAGES', 'CITIES', 'SERVICES', 'MORE'].map((t) => betaFoot.toUpperCase().indexOf(t));
     check(colAt.every((at, i) => at >= 0 && (i === 0 || at > colAt[i - 1])) && footHrefs.Chandigarh === '/chandigarh/' && footHrefs.Mohali === '/mohali/' && footHrefs.Panchkula === '/panchkula/'
       && !footHrefs.Zirakpur && !footHrefs.Kharar && !footHrefs['New Chandigarh'],
       `DS02 on /beta: Pages, Cities, Services, More; the Cities column holds Chandigarh, Mohali and Panchkula only (${betaFoot.slice(0, 160)})`);
-    check(await beta.locator('header').getByText('beta', { exact: true }).count() === 1, 'DS01 on /beta: the beta tag beside the logo');
+    check(betaFoot.includes('JustDrivers') && betaFoot.includes('BOOK. REST. ARRIVE.') && betaFoot.includes('Your car. Your comfort. A driver you can trust.')
+      && betaFoot.includes('TendWell Solutions Private Limited · Chandigarh, India') && await beta.locator('footer img[src="/logomark.svg"]').count() === 1,
+      `the footer, as the JustDrivers design has it: the logo, the wordmark over "Book. Rest. Arrive.", the line, and TendWell Solutions Private Limited (${betaFoot.slice(0, 90)} … ${betaFoot.slice(-60)})`);
+    check(await beta.locator('header').getByText('beta', { exact: true }).count() === 1 && await beta.locator('header .rb-brand__word').innerText() !== ''
+      && (await beta.locator('header .rb-brand').getAttribute('aria-label')) === 'JustDrivers home', 'DS01 on /beta: JustDrivers, with the beta tag beside it');
     const homeText = await beta.evaluate(() => document.body.innerText);
-    check(!/police/i.test(homeText) && homeText.includes('Every Buddy is verified before their first trip.'), 'Home: "Every Buddy is verified before their first trip."');
-    check(homeText.includes('Verified, trained Buddies for outstation trips from the Chandigarh Tricity, in your own car.'), 'Home: the hero line (L01)');
+    const HOME_COPY = ['Your car. Your comfort. A driver you can trust.', 'Verified, trained drivers for outstation trips from the Chandigarh Tricity, in your own car.',
+      'Know your fare before you decide.', 'HOW IT WORKS', "Your car. Our driver. That's it.", 'Estimate your trip.', 'Meet your driver.',
+      'Verified and trained. At your door on time. Rated by customers.', 'Your seats. Your music. Your family. Your driver handles the road.', 'Verified. Trained. Rated.',
+      'Every driver is verified before their first trip.', 'Every trip is rated. Only trusted drivers stay on the road.', 'One driver. Two ways to travel.',
+      'Shimla, Manali, Kasauli and back. Your driver stays with the trip — there for every leg.',
+      'Drop & Return — your driver takes you there and heads home. Or Reach & Drive — your driver brings you back.', 'Scheduled bookings — coming soon.', 'Plan the trip now. Book it soon.'];
+    const homeMissing = HOME_COPY.filter((t) => !homeText.includes(t));
+    check(!homeMissing.length && !/police|Buddy|Buddies/i.test(homeText), `Home: the JustDrivers design's words, never "Buddy" or "police"${homeMissing.length ? ` (missing: ${homeMissing.join(' | ')})` : ''}`);
+    check(await beta.locator('.rb-hero--home a', { hasText: 'Get an Estimate' }).getAttribute('href') === '/estimate/'
+      && (await beta.locator('.rb-services a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).join() === '/estimate/?type=round,/estimate/?type=one',
+      'Home: "Get an Estimate" leads to /estimate/, and each "Estimate this trip" to the estimator set to its trip type');
     const linkTexts = await beta.$$eval('header a, footer a, a', (as) => as.map((a) => a.textContent.trim()));
     check(!linkTexts.some((t) => /how it works|full journey/i.test(t)) && !homeText.includes('Questions, answered.'),
       'no How It Works page: no link to it in the header, footer or Home, and no FAQ on Home');
     const shipped = await (await fetch(`${dev.base}/beta/`)).text();
-    check(shipped.includes('<html lang="en-IN">') && /<title>RideBuddy — [^<]+<\/title>/.test(shipped) && shipped.includes('og:image')
-      && !shipped.includes('<image-slot') && !shipped.includes('image-slot.js') && !/submitWhatsapp|WhatsApp number|RB-40218|deposit|bookBuddy|journey:|faqs:/.test(shipped)
-      && !/TODO|submitApply|submitContact|mailto:support@ridebuddy\.co\.in\?subject/.test(shipped),
-      '/beta: lang, title, sharing card; plain images, no image slots; no WhatsApp, Book a Buddy, mailto Buddy or Contact handler, TODO, journey, mock trip card, deposit copy or FAQ map (P07)');
-    check(!shipped.includes('Talk to us.') && !shipped.includes('Built on one promise.') && !/police/i.test(shipped),
-      '/beta ships no About or Contact page of its own any more, and no "police" anywhere');
+    check(shipped.includes('<html lang="en-IN">') && /<title>JustDrivers — [^<]+<\/title>/.test(shipped) && shipped.includes('og:image')
+      && shipped.includes('<meta name="robots" content="noindex, nofollow">') && !/<image-slot|image-slot\.js|support\.js|text\/x-dc|RideBuddy|ridebuddy-logomark/.test(shipped),
+      '/beta: lang, title, sharing card, out of search results; a page of its own: no design canvas, image slots or in-browser compiling, and no RideBuddy');
     const howTab = await ctx.newPage();
     await howTab.goto(`${ORIGIN}/beta/#how-it-works`, { waitUntil: 'networkidle' });
-    check(!!(await howTab.waitForSelector('#home-hero', { timeout: 30000 }).catch(() => null)) && new URL(howTab.url()).hash === '',
+    check(!!(await howTab.waitForSelector('.rb-hero--home h1', { timeout: 30000 }).catch(() => null)) && new URL(howTab.url()).hash === '',
       `an old /beta/#how-it-works link opens Home at a plain URL (${new URL(howTab.url()).pathname}${new URL(howTab.url()).hash})`);
     await howTab.close();
 
@@ -814,25 +829,27 @@ async function main() {
     await beta.getByRole('button', { name: 'Get an Estimate' }).first().click();
     await beta.waitForURL('**/estimate/', { timeout: 15000 }).then(() => check(true, '/beta "Get an Estimate" navigates to /estimate/')).catch(() => check(false, '/beta "Get an Estimate" navigates to /estimate/'));
 
-    // Apply to be a Buddy (W08/B01, B02/B03, DS04), from an old /beta/#apply link: /contact/#apply opens the form, in Hindi first.
+    // Apply to Drive (W08/B01, B02/B03, DS04), from an old /beta/#apply link: /contact/#apply opens the form, in Hindi first.
     const HI = BUDDY_COPY.hi;
     const EN = BUDDY_COPY.en;
     await beta.goto(`${ORIGIN}/beta/#apply`, { waitUntil: 'commit' });
     await beta.waitForURL('**/contact/#apply', { timeout: 15000 }).catch(() => {});
     check(await beta.waitForSelector('#apply-name', { timeout: 30000 }).then(() => true).catch(() => false) && new URL(beta.url()).pathname === '/contact/',
-      `an old /beta/#apply link opens the Buddy application on /contact/ (${new URL(beta.url()).pathname}${new URL(beta.url()).hash})`);
+      `an old /beta/#apply link opens the partner application on /contact/ (${new URL(beta.url()).pathname}${new URL(beta.url()).hash})`);
     const applyDialog = beta.getByRole('dialog');
     const dialogTitle = async () => (await applyDialog.locator('h2').textContent()).trim();
     const langPressed = () => applyDialog.locator('[aria-label="भाषा / Language"] [aria-pressed="true"]').textContent();
-    check(await dialogTitle() === HI.titleInd && await applyDialog.getAttribute('lang') === 'hi' && await langPressed() === 'हिंदी'
+    check(await dialogTitle() === HI.titleInd && await applyDialog.getAttribute('lang') === 'hi' && await langPressed() === 'हि'
+      && await applyDialog.locator('[aria-pressed="true"]').getAttribute('aria-label') === 'हिंदी'
       && await applyDialog.getByRole('button', { name: HI.getOtp }).isDisabled(),
-      `DS04: the form opens in Hindi, हिंदी selected, ${HI.getOtp} greyed ("${await dialogTitle()}")`);
+      `DS04: the form opens in Hindi, हि (हिंदी) selected, ${HI.getOtp} greyed ("${await dialogTitle()}")`);
     await beta.screenshot({ path: path.join(SHOTS, 'contact-apply-hindi.png') });
     // English is a tap away; the band behind follows, and this browser remembers the choice.
     await applyDialog.getByRole('button', { name: 'English' }).click();
-    check(await dialogTitle() === EN.titleInd && await applyDialog.getAttribute('lang') === 'en' && await langPressed() === 'English'
-      && (await beta.locator('.rb-buddyband h2').textContent()) === EN.bandTitle && await beta.evaluate(() => localStorage.getItem('rb_buddy_lang')) === 'en',
-      `…English with one tap; the band follows, and the choice is remembered ("${await dialogTitle()}")`);
+    check(await dialogTitle() === EN.titleInd && await applyDialog.getAttribute('lang') === 'en' && await langPressed() === 'EN'
+      && (await beta.locator('.rb-buddyband h2').textContent()) === EN.bandTitle && await beta.evaluate(() => localStorage.getItem('rb_buddy_lang')) === 'en'
+      && (await beta.locator('footer [data-rb-apply]').textContent()) === HI.footerLink && await beta.locator('footer [data-rb-apply]').getAttribute('lang') === 'hi',
+      `…English with one tap; the band follows, the footer's "${HI.footerLink}" stays in Hindi (the design), and the choice is remembered ("${await dialogTitle()}")`);
     const modalText = await applyDialog.textContent();
     check(!/email app/i.test(modalText) && modalText.includes(EN.subInd) && (await applyDialog.locator('.rb-help').textContent()) === EN.verifyNote
       && await applyDialog.locator('a[data-rb-wa]').count() === 0,
@@ -841,13 +858,13 @@ async function main() {
     check(await getOtp.isDisabled() && await applyDialog.locator('.rb-error-msg').count() === 0, 'B01: an empty form shows no errors, and Get OTP stays greyed');
     const consentLine = (await applyDialog.locator('label:has(#apply-consent)').textContent()).replace(/\s+/g, ' ').trim();
     const applyLinks = await applyDialog.locator('label:has(#apply-consent) a').evaluateAll((as) => as.map((x) => `${x.textContent}=${x.getAttribute('href')} ${x.target}`));
-    check(!(await beta.isChecked('#apply-consent')) && consentLine === 'RideBuddy can contact me by phone, SMS or WhatsApp about my application. I agree to the Privacy Policy and Terms of Use.'
+    check(!(await beta.isChecked('#apply-consent')) && consentLine === 'JustDrivers can contact me by phone, SMS or WhatsApp about my application. I agree to the Privacy Policy and Terms of Use.'
       && applyLinks.join(', ') === 'Privacy Policy=/privacy/ _blank, Terms of Use=/terms/ _blank',
       `W08: the consent box, unticked, its Privacy Policy and Terms of Use opening in a new tab ("${consentLine}")`);
     await beta.fill('#apply-name', 'Voiku Zavadschi');
     await beta.fill('#apply-phone', '987087132');
     await beta.fill('#apply-licence', 'VNS8893');
-    check((await applyDialog.locator('.rb-error-msg').allTextContents()).join() === PHONE_ERROR, 'Buddy application: moving on from a short number flags it at once');
+    check((await applyDialog.locator('.rb-error-msg').allTextContents()).join() === PHONE_ERROR, 'partner application: moving on from a short number flags it at once');
     await beta.fill('#apply-city', 'Mohali');
     await beta.locator('#apply-consent').check();
     check(await getOtp.isDisabled(), '…and Get OTP stays greyed while it is short, ticked or not');
@@ -866,7 +883,7 @@ async function main() {
     await beta.locator('#apply-code').pressSequentially('12');
     const typed = (await boxes()).join('');
     // Text arriving all at once at the caret, as a paste or the keyboard's SMS suggestion delivers it — here on the two digits typed.
-    await beta.keyboard.insertText('Your RideBuddy code is 482 913');
+    await beta.keyboard.insertText('Your JustDrivers code is 482 913');
     const pasted = (await boxes()).join('');
     await beta.locator('#apply-code').press('Backspace');
     const backspaced = (await boxes()).join('');
@@ -879,14 +896,14 @@ async function main() {
     await beta.screenshot({ path: path.join(SHOTS, 'contact-apply-sent.png') });
     const bRow = (await download(dev, 'buddies')).at(-1) || [];
     check(bRow.slice(2, 10).join('; ') === `Voiku Zavadschi; +919870871324; VNS8893; Mohali; Yes; Yes; ${CONSENT_VERSION}; English`,
-      `Buddy application: saved with the verified phone, the consent, its version and the language (${bRow.slice(2, 10).join('; ')})`);
+      `partner application: saved with the verified phone, the consent, its version (${CONSENT_VERSION}) and the language (${bRow.slice(2, 10).join('; ')})`);
     await beta.getByRole('button', { name: EN.done }).click();
     check(await beta.getByRole('dialog').count() === 0 && new URL(beta.url()).hash === '', 'closing the form leaves a plain /contact/ URL');
 
     // A driver agency, in Hindi, through the band's own button. The form opens again empty (N9).
     await beta.locator('.rb-buddyband').getByRole('button', { name: 'हिंदी' }).click();
     check((await beta.locator('.rb-buddyband h2').textContent()) === HI.bandTitle && (await beta.locator('footer [data-rb-apply]').textContent()) === HI.footerLink,
-      'back to Hindi from the band: the band and the footer\'s link follow');
+      'back to Hindi from the band (its हि button, named हिंदी): the band follows; the footer\'s link was Hindi all along');
     await beta.locator('.rb-buddyband').getByRole('button', { name: new RegExp(HI.applyBtn) }).click();
     check(await dialogTitle() === HI.titleInd && await beta.inputValue('#apply-name') === '' && await beta.inputValue('#apply-phone') === ''
       && await beta.inputValue('#apply-licence') === '' && !(await beta.isChecked('#apply-consent')),
@@ -919,7 +936,7 @@ async function main() {
     check(aRow.slice(2, 13).join('; ') === `Tricity Drivers; Gurpreet Kaur; +919811122233; Panchkula; 6–20; ops@tricitydrivers.in; 03ABCDE1234F1Z5; Yes; Yes; ${CONSENT_VERSION}; Hindi`,
       `agency application: saved in agencies.csv with the verified phone, the consent, its version and the language (${aRow.slice(2, 13).join('; ')})`);
     await beta.getByRole('button', { name: HI.done }).click();
-    // The footer's "Buddy बनें" opens the form in place.
+    // The footer's "पार्टनर बनें" opens the form in place.
     await beta.locator('footer').getByRole('link', { name: HI.footerLink }).click();
     check(await beta.getByRole('dialog').waitFor({ timeout: 5000 }).then(() => true).catch(() => false) && new URL(beta.url()).pathname === '/contact/',
       `the footer's "${HI.footerLink}" opens the form in place`);
@@ -967,7 +984,7 @@ async function main() {
         terms: '/terms/', estimate: `/estimate/?city=${c.slug}`, beta: 1,
       };
       const off = Object.keys(wantHead).filter((k) => head[k] !== wantHead[k]);
-      check(!off.length, `${c.name}: "${head.title}", its own h1, canonical, breadcrumb, pickups, nearby areas, its name in the city menu, the beta tag, the Buddy band in Hindi${off.length ? ` — differs in ${off.map((k) => `${k}: ${JSON.stringify(head[k])} vs ${JSON.stringify(wantHead[k])}`).join('; ')}` : ''}`);
+      check(!off.length, `${c.name}: "${head.title}", its own h1, canonical, breadcrumb, pickups, nearby areas, its name in the city menu, the beta tag, the partner band in Hindi${off.length ? ` — differs in ${off.map((k) => `${k}: ${JSON.stringify(head[k])} vs ${JSON.stringify(wantHead[k])}`).join('; ')}` : ''}`);
       if (c.slug === 'chandigarh') await cityPage.screenshot({ path: path.join(SHOTS, 'city-chandigarh.png'), fullPage: true });
     }
     // Each page's text is its own: no city's page reads like another's (not doorway pages).
@@ -1108,13 +1125,14 @@ async function main() {
       const text = (await a.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
       check(/Visitors 1 /.test(text), `the run counts as one visitor (${text.match(/Visitors [^A-Z]*/)?.[0]})`);
       check(new RegExp(`Fares shown ${faresShown} `).test(text), `every fare shown is counted (${faresShown}; ${text.match(/Fares shown [^A-Z]*/)?.[0]})`);
-      check(/Waitlist signups 4 /.test(text) && /Buddy applications 1 /.test(text) && /Agency applications 1 /.test(text), 'signups and applications, counted from the lists (a vote alone is not a signup)');
+      check(/Waitlist signups 4 /.test(text) && /Driver applications 1 /.test(text) && /Agency applications 1 /.test(text), 'signups and applications, counted from the lists (a vote alone is not a signup)');
+      check(text.includes('JustDrivers admin') && await a.title() === 'JustDrivers admin' && !/RideBuddy|Buddy/.test(text), `/admin says JustDrivers, and drivers and partners, never Buddies (${text.match(/[^ ]*Buddy[^ ]*/)?.[0] || 'none'})`);
       check(/👍 The fare works 0 👎 It doesn’t 1/.test(text), `the fare feedback (${text.match(/👍 The fare works.{0,30}/)?.[0]})`);
       check(/Saw a fare \d+% of the step before 1 Joined the waitlist there \d+% of the step before 1 /.test(text), 'the estimator funnel reaches the waitlist');
-      check(/Opened the application 1 Sent it 100% of the step before 1 /.test(text), 'Buddy recruitment: opened from the shared #apply link, then sent');
+      check(/Partner recruitment/.test(text) && /Opened the application 1 Sent it 100% of the step before 1 /.test(text), 'Partner recruitment: opened from the shared #apply link, then sent');
       check(/Shimla \d/.test(text) && /Kasauli \d/.test(text), `destinations priced (${text.match(/Destinations .{0,60}/)?.[0]})`);
       const mistyped = storedBeacons(dev.dir).split('\n').filter(Boolean).flatMap((l) => JSON.parse(l)).filter((e) => e.n === 'phone_invalid').map((e) => `${e.p} ${e.d?.form}`);
-      check(text.includes('Mistyped phone number (a sign-up form) 3') && text.includes('Mistyped phone number (Buddy application) 1'),
+      check(text.includes('Mistyped phone number (a sign-up form) 3') && text.includes('Mistyped phone number (partner application) 1'),
         `mistyped numbers, per PRD 10.2 form (${text.match(/Mistyped phone number \([^)]*\) \d+/g)?.join(', ')}; stored: ${mistyped.join(', ')})`);
       check(/Get Estimate Estimate · estimate form \d/.test(text) && /place suggestion Estimate · estimate form \d/.test(text), 'clicks by label and place; suggestions counted without their text');
       check(text.includes('One-time code not confirmed (under an estimate: wrong code) 1'), `a wrong code shows under Problems, by source (${text.match(/One-time code not confirmed[^)]*\) \d+/g)?.join(', ')})`);
@@ -1138,7 +1156,7 @@ async function main() {
     const leaks = ['98708', '71324', '7911', '98111', '81112', 'Voiku', 'VNS8893', 'Gurpreet', 'Tricity Drivers', 'tricitydrivers', '03ABCDE', 'usually pay', pinned, pinned.split(',').slice(0, 2).join(','), ...codes].filter((x) => x && stored.includes(x));
     check(stored.includes('estimate_completed') && codes.length >= 6 && !leaks.length,
       `analytics store no phone numbers, one-time codes, names, licences, agency details, comments or addresses (${leaks.join(', ') || 'none found'})`);
-    // The new moments (website changes v2): the city menu, the Buddy language, the language an application was sent in, the city page a trip came from.
+    // The new moments (website changes v2): the city menu, the partner flow's language, the language an application was sent in, the city page a trip came from.
     const storedEvents = stored.split('\n').filter(Boolean).flatMap((l) => JSON.parse(l));
     const eventsNamed = (n) => storedEvents.filter((e) => e.n === n);
     const buddyLangs = eventsNamed('buddy_language_changed').map((e) => e.d?.language).sort().join();
@@ -1186,12 +1204,19 @@ async function main() {
     // The legal pages (W09): placeholders until Legal's text, out of search results and the sitemap meanwhile.
     const sitemap = await (await fetch(`${dev.base}/sitemap.xml`)).text();
     check(CITIES.every((c) => sitemap.includes(`<loc>https://ridebuddy.co.in/${c.slug}/</loc>`)), 'DS03: the six city pages are in the sitemap');
-    for (const [url, h1] of [['/privacy/', 'Privacy Policy'], ['/terms/', 'Terms of Use'], ['/buddy/terms/', 'Buddy Terms of Use']]) {
+    for (const [url, h1] of [['/privacy/', 'Privacy Policy'], ['/terms/', 'Terms of Use'], ['/partner/terms/', 'Partner Terms of Use']]) {
       const res = await fetch(`${dev.base}${url}`);
       const html = await res.text();
       check(res.status === 200 && html.includes(`<h1 class="rb-h1">${h1}</h1>`) && html.includes('<meta name="robots" content="noindex">')
-        && html.includes('Version: to come · Effective date: to come') && html.includes('class="rb-footer"') && !sitemap.includes(url),
-        `W09: ${url} is served (200), "${h1}", with the version and date slots, the footer, kept out of search results and the sitemap`);
+        && html.includes('Version: to come · Effective date: to come') && html.includes('class="rb-footer"') && !sitemap.includes(url)
+        && html.includes('mailto:support@justdrivers.in') && !/RideBuddy|Buddy|ridebuddy\.co\.in<\/a>/.test(html.replace(/<!--[\s\S]*?-->/g, '')),
+        `W09: ${url} is served (200), "${h1}", with the version and date slots, the footer, support@justdrivers.in, kept out of search results and the sitemap`);
+    }
+    // The driver terms' address before the rename goes on to the new one, for good.
+    for (const old of ['/buddy/terms/', '/buddy/terms', '/Buddy/Terms/?ref=sms']) {
+      const res = await fetch(`${dev.base}${old}`, { redirect: 'manual' });
+      const to = res.headers.get('location') || '';
+      check(res.status === 301 && to === `/partner/terms/${old.includes('?') ? '?ref=sms' : ''}`, `${old} sends a 301 to ${to || '(nothing)'} (/partner/terms/, the query kept)`);
     }
     const appJs = await (await fetch(`${dev.base}/estimate/app.js`)).text();
     check(!/hourly_rate|commission_pct|gst_rate|promo_discount/.test(appJs) && /min_trip_km/.test(appJs), 'P07 (W05): the site\'s code carries no hourly_rate or other app-only rate; min_trip_km is in it');

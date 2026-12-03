@@ -135,11 +135,11 @@ const card = (title, sub, body, { id = '', wide = false } = {}) => `
 
 const pageName = (p) => ({
   '/': 'Holding page (/)', '/beta/': 'Home (/beta/)', '/estimate/': 'Estimate', '/about/': 'About', '/contact/': 'Contact',
-  '/contact/#apply': 'Apply to be a Buddy (link)',
+  '/contact/#apply': 'Apply to Drive (link)',
   ...Object.fromEntries(CITIES.map((c) => [`/${c.slug}/`, c.name])),
-  // Before About, Contact and the Buddy form had pages of their own.
+  // Before About, Contact and the partner form had pages of their own.
   '/beta/#how-it-works': 'How It Works', '/beta/#about': 'About (on /beta/)', '/beta/#contact': 'Contact (on /beta/)',
-  '/beta/#apply': 'Apply to be a Buddy (/beta/ link)',
+  '/beta/#apply': 'Apply to Drive (/beta/ link)',
 }[p] || p);
 
 // ----- The page ---------------------------------------------------------------------------
@@ -150,7 +150,7 @@ const FARES = ['Under ₹1,000', '₹1,000–1,999', '₹2,000–4,999', '₹5,0
 const HOURS = ['Before 6 am', 'Morning, 6–12', 'Afternoon, 12–5 pm', 'Evening, 5–10 pm', 'Night, after 10 pm'];
 const WEEK = [...WEEKDAYS.slice(1), WEEKDAYS[0]];
 export const LINK_PAGES = [
-  ['/beta/', 'Home'], ['/estimate/', 'Estimate'], ['/contact/#apply', 'Apply to be a Buddy'], ['/about/', 'About'], ['/contact/', 'Contact'],
+  ['/beta/', 'Home'], ['/estimate/', 'Estimate'], ['/contact/#apply', 'Apply to Drive'], ['/about/', 'About'], ['/contact/', 'Contact'],
   ...CITIES.map((c) => [`/${c.slug}/`, c.name]), ['/', 'Holding page'],
 ];
 
@@ -185,7 +185,7 @@ export function renderDashboard(v) {
     ${tile('Page views', get(t, 'pageviews'), prev('pageviews'), period)}
     ${tile('Fares shown', get(t, 'event', 'estimate_completed'), prev('event', 'estimate_completed'), period)}
     ${tile('Waitlist signups', signups.now.waitlist, signups.before.waitlist, period)}
-    ${tile('Buddy applications', signups.now.buddies, signups.before.buddies, period)}
+    ${tile('Driver applications', signups.now.buddies, signups.before.buddies, period)}
     ${tile('Agency applications', signups.now.agencies, signups.before.agencies, period)}
   </div>`;
 
@@ -265,7 +265,7 @@ export function renderDashboard(v) {
 
   return `
   <header class="top">
-    <h1>RideBuddy admin</h1>
+    <h1>JustDrivers admin</h1>
     <nav class="range" aria-label="Period">${rangeNav}</nav>
     <p class="span">${h(span)} · India time</p>
   </header>
@@ -274,7 +274,7 @@ export function renderDashboard(v) {
     <h2>The lists</h2>
     <div class="lists">
       ${listCard('Client waitlist', lists.clients, lists.clientPhones, lists.clientLast, 'clients')}
-      ${listCard('Buddy applications', lists.buddies, lists.buddyPhones, lists.buddyLast, 'buddies')}
+      ${listCard('Driver applications', lists.buddies, lists.buddyPhones, lists.buddyLast, 'buddies')}
       ${listCard('Driver agencies', lists.agencies, lists.agencyPhones, lists.agencyLast, 'agencies')}
     </div>
     <p class="note">All-time totals. Every submission is kept; a phone number already on the same list is marked “(repeat)” in the download.
@@ -293,7 +293,7 @@ export function renderDashboard(v) {
   <div class="grid">
     ${card('The estimator, step by step', 'People who reached each step.', estFunnel)}
     ${card('Fare feedback', 'Thumbs on the fares shown on the estimate page in this period.', votes)}
-    ${card('Buddy recruitment', 'People who opened and sent the application, Buddies and agencies.', `${buddyFunnel}
+    ${card('Partner recruitment', 'People who opened and sent the application, drivers and agencies.', `${buddyFunnel}
       <h3>Where applicants came from</h3>${barTable(rows(t, 'buddy_source'), { head: ['Source', 'People'], empty: 'No applications sent in this period yet.' })}`)}
     ${card('Where visitors come from', `“${DIRECT}”: typed in, a bookmark, or a link opened from an app such as WhatsApp, which hides where it came from.`,
       barTable(rows(t, 'source'), { head: ['Source', 'Visitors'] }) + `<h3>Who joined the waitlist, by source</h3>${barTable(rows(t, 'signup_source'), { head: ['Source', 'People'], empty: 'No waitlist signups in this period yet.' })}`)}
@@ -331,7 +331,7 @@ export function renderDashboard(v) {
       : `<p>This browser <b>is counted</b> like any visitor.</p><a class="btn" href="/admin/exclude?on=1&amp;days=${range.days}">Don't count this browser</a>`)
       + '<p class="note">Do this once on each phone and computer you use to look at the site.</p>', { id: 'counting' })}
     ${card('Downloads', '', `<p><a class="btn ghost" href="/admin/daily.csv">Daily numbers (CSV)</a></p>
-      <p class="note">One row a day since the first visit: visitors, page views, fares shown, waitlist signups, Buddy and agency applications.
+      <p class="note">One row a day since the first visit: visitors, page views, fares shown, waitlist signups, driver and agency applications.
       Detailed visit records are kept 13 months; the daily numbers are kept for good.</p>
       <p><a class="btn ghost" href="/admin/events.csv?days=${Math.min(range.days, EVENT_DAYS_MAX)}">Every event, ${range.days === 1 ? 'today' : `last ${Math.min(range.days, EVENT_DAYS_MAX)} days`} (CSV)</a></p>
       <p class="note">One row per page view, click and named event, as stored: when, the page, what was clicked, the event's details,
@@ -347,7 +347,7 @@ const sum = (r) => Object.values(r).reduce((a, b) => a + b, 0);
 export function shell(body, nonce) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>RideBuddy admin</title><style>
+<title>JustDrivers admin</title><style>
   :root {
     color-scheme: light;
     --page: #F5F0E8; --surface: #FFFFFF; --ink: #1E1E1A; --ink-2: #6B675F; --ink-3: #8A857B;

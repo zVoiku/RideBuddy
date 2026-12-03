@@ -1,7 +1,7 @@
 /**
  * A city page's HTML (DS03), as the Phase 1 design lays it out: the hero, the
- * popular trips, how it works, what the fare covers, the Buddy standard, the
- * pickups, tips for the drive, and the bilingual Buddy band; then the closing
+ * popular trips, how it works, what the fare covers, the driver standard, the
+ * pickups, tips for the drive, and the bilingual partner band; then the closing
  * band and the footer (<!-- partial: --> markers, filled by build.mjs like
  * every page's). Copy from cities.mjs; trips and tips with their measured
  * distances, drive times and fares (cityRoutes, cityTips). The styles are
@@ -18,26 +18,26 @@ const icon = (paths) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="n
 
 const STEPS = (city) => [
   ['01', 'Estimate your trip.', 'Route, dates, trip type. A specific fare in seconds.'],
-  ['02', 'Meet your Buddy.', city.step2],
-  ['03', 'Ride in your own car.', 'Your seats. Your music. Your family. Your Buddy handles the road.'],
+  ['02', 'Meet your driver.', city.step2],
+  ['03', 'Ride in your own car.', 'Your seats. Your music. Your family. Your driver handles the road.'],
 ];
 
 const COVERS = [
   ['In your fare', TICK, [
-    "12 hours of your Buddy's time from pickup",
-    "Your Buddy's food",
-    "Your Buddy's stay on multi-day round trips. Arranging it yourself? It comes off. Many hotels give your Buddy a room at no cost.",
-    'A rest stop for your Buddy on trips with more than 12 hours of driving',
-    "On one-way trips, your Buddy's journey home",
+    "12 hours of your driver's time from pickup",
+    "Your driver's food",
+    "Your driver's stay on multi-day round trips. Arranging it yourself? It comes off. Many hotels give your driver a room at no cost.",
+    'A rest stop for your driver on trips with more than 12 hours of driving',
+    "On one-way trips, your driver's journey home",
   ]],
   ['Paid by you on the road', DOT, ["Fuel. It's your car.", 'Tolls and parking, by FASTag or cash']],
   ['Only if it applies', DOT, ['Extra time beyond 12 hours', 'Night charge, for driving between 10 PM and 6 AM. The first 15 minutes are free.']],
 ];
 
 const PILLARS = [
-  [['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'], 'Background-verified.', 'Every Buddy is verified before their first trip.'],
+  [['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'], 'Background-verified.', 'Every driver is verified before their first trip.'],
   [['M4 19.5A2.5 2.5 0 0 1 6.5 17H20', 'M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z'], 'Formally trained.', 'Hill roads, night driving, customer care — trained for all of it.'],
-  [['m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z'], 'Continuously rated.', 'Every trip is rated. Only trusted Buddies stay on the road.'],
+  [['m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z'], 'Continuously rated.', 'Every trip is rated. Only trusted drivers stay on the road.'],
 ];
 
 /** The hero and trust photos, in two widths each (build.mjs makes them). */
@@ -96,9 +96,9 @@ export function cityPage(slug, { routes, tips }) {
 <header class="rb-header" id="rb-header">
   <div class="rb-header__in">
     <div class="rb-logo-group rb-has-city">
-      <a class="rb-brand" href="__HOME__" aria-label="RideBuddy home">
+      <a class="rb-brand" href="__HOME__" aria-label="JustDrivers home">
         <img src="/logomark.svg" alt="">
-        <span class="rb-brand__word"><span>RideBuddy</span><span class="rb-beta">beta</span></span>
+        <span class="rb-brand__word"><span>JustDrivers</span><span class="rb-beta">beta</span></span>
       </a>
       ${citySelectHtml(slug)}
     </div>
@@ -127,7 +127,7 @@ export function cityPage(slug, { routes, tips }) {
         </div>
         <div class="rb-cityhero__photo">
           <img src="${src(CITY_IMAGES.hero)}" srcset="${srcset(CITY_IMAGES.hero)}" sizes="${HERO_SIZES}" width="1200" height="750"
-            alt="A Buddy beside a white SUV on a mountain road in Himachal" fetchpriority="high">
+            alt="A driver beside a white SUV on a mountain road in Himachal" fetchpriority="high">
         </div>
       </div>
     </div>
@@ -153,7 +153,7 @@ ${routes.map((r) => `        <a class="rb-route" href="${esc(r.href)}" aria-labe
   <section class="rb-citysec" data-screen-label="${label('How it works')}">
     <div class="rb-wrap">
       <div class="rb-cityeyebrow">How it works</div>
-      <h2 class="rb-cityh2 rb-cityh2--after">Your car. Your Buddy. That's it.</h2>
+      <h2 class="rb-cityh2 rb-cityh2--after">Your car. Our driver. That's it.</h2>
       <ol class="rb-steps">
 ${STEPS(city).map(([n, title, body]) => `        <li><span class="rb-steps__n">${n}</span><h3>${esc(title)}</h3><p>${esc(body)}</p></li>`).join('\n')}
       </ol>
@@ -179,14 +179,14 @@ ${items.map((t) => `            <li>${mark}<span>${esc(t)}</span></li>`).join('\
     <div class="rb-wrap rb-trust">
       <div class="rb-trust__photo">
         <img src="${src(CITY_IMAGES.trust)}" srcset="${srcset(CITY_IMAGES.trust)}" sizes="${TRUST_SIZES}" width="960" height="1200"
-          alt="A Buddy beside a customer's car in the driveway" loading="lazy">
+          alt="A driver beside a customer's car in the driveway" loading="lazy">
       </div>
       <div>
         <h2 class="rb-cityh2">Verified. Trained. Rated.</h2>
         <div class="rb-pillars">
 ${PILLARS.map(([paths, title, body]) => `          <div class="rb-pillar"><div class="rb-pillar__icon">${icon(paths)}</div><div><h3>${esc(title)}</h3><p>${esc(body)}</p></div></div>`).join('\n')}
         </div>
-        <a class="rb-trust__more" href="/about/">About RideBuddy${ARROW}</a>
+        <a class="rb-trust__more" href="/about/">About JustDrivers${ARROW}</a>
       </div>
     </div>
   </section>
@@ -218,7 +218,7 @@ ${tips.map((t) => `        <a class="rb-tip" href="${esc(t.href)}" aria-label="$
     </div>
   </section>
 
-  ${bandHtml('city', label('Become a Buddy')).replace(/\n/g, '\n  ')}
+  ${bandHtml('city', label('Become a partner')).replace(/\n/g, '\n  ')}
 </main>
 <!-- partial:closer -->
 <!-- partial:footer -->

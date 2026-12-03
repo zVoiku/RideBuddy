@@ -4,7 +4,7 @@
  *
  *   GET /admin?days=1|7|30|90   dashboard (default 30 days)
  *   GET /admin/clients.csv      client waitlist, with the fare votes
- *   GET /admin/buddies.csv      Buddy applications
+ *   GET /admin/buddies.csv      driver applications (partners who drive themselves)
  *   GET /admin/agencies.csv     driver agency applications
  *   GET /admin/daily.csv        one row a day: visitors, page views, fares, signups
  *   GET /admin/events.csv?days=N  every stored event of the last N days (1–31, default 7):
@@ -40,13 +40,13 @@ export async function handleAdmin(request, env, url, path) {
     await addHit(db, bucket);
     return new Response('Password required.', {
       status: 401,
-      headers: { ...ADMIN_HEADERS, 'WWW-Authenticate': 'Basic realm="RideBuddy admin", charset="UTF-8"' },
+      headers: { ...ADMIN_HEADERS, 'WWW-Authenticate': 'Basic realm="JustDrivers admin", charset="UTF-8"' },
     });
   }
 
   if (path === '/admin') return htmlPage(200, await dashboard(request, env, url));
   if (path === '/admin/clients.csv') return download('clients', await clientsCsv(db));
-  if (path === '/admin/buddies.csv') return download('buddies', await buddiesCsv(db));
+  if (path === '/admin/buddies.csv') return download('drivers', await buddiesCsv(db));
   if (path === '/admin/agencies.csv') return download('agencies', await agenciesCsv(db));
   if (path === '/admin/daily.csv') return download('daily', await dailyCsv(request, env));
   if (path === '/admin/events.csv') return download('events', await eventsCsv(request, env, url));
@@ -275,7 +275,7 @@ async function dailyCsv(request, env) {
     .map((r) => new Map(r.results.map((x) => [x.day, x.n])));
   const days = [...new Set([...history.keys(), ...w.keys(), ...b.keys(), ...a.keys()])].sort();
   return toCsv(
-    ['Date', 'Visitors', 'Page views', 'Fares shown', 'Waitlist signups', 'Buddy applications', 'Agency applications'],
+    ['Date', 'Visitors', 'Page views', 'Fares shown', 'Waitlist signups', 'Driver applications', 'Agency applications'],
     days.map((d) => {
       const x = history.get(d) || {};
       return [d, x.visitors || 0, x.pageviews || 0, x.fares || 0, w.get(d) || 0, b.get(d) || 0, a.get(d) || 0];
@@ -288,7 +288,7 @@ function download(name, csv) {
     headers: {
       ...ADMIN_HEADERS,
       'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': `attachment; filename="ridebuddy-${name}-${istDay()}.csv"`,
+      'Content-Disposition': `attachment; filename="justdrivers-${name}-${istDay()}.csv"`,
     },
   });
 }
@@ -300,7 +300,7 @@ const LOCKED = `
     <h1>Admin is locked</h1>
     <p>Set a password to open it: Cloudflare → Workers &amp; Pages → <b>ridebuddy</b> → Settings → Variables and secrets →
     Add → type <b>Secret</b>, name <code>ADMIN_PASSWORD</code>. Then sign in here with username <b>admin</b>.</p>
-    <p class="note">Waitlist signups, fare votes, Buddy and agency applications and visits are being saved in the meantime.</p>
+    <p class="note">Waitlist signups, fare votes, driver and agency applications and visits are being saved in the meantime.</p>
   </section>`;
 
 function htmlPage(status, body) {

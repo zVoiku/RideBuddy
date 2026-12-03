@@ -176,7 +176,7 @@ function analyticsUnits() {
   same([999, 12900, 128400, 12900000].map(compact).join(' | '), '999 | 12,900 | 1.3 L | 1.3 Cr', 'big numbers in lakh and crore');
 
   // A day: A lands from Instagram, prices a trip and joins; B arrives by a tagged
-  // WhatsApp link and applies to be a Buddy; C comes back from another page (internal).
+  // WhatsApp link and applies to drive; C comes back from another page (internal).
   const totals = new Map(dayTotals([
     { vid: 'A', device: 'Phone', city: 'Chandigarh', events: [
       { n: 'pageview', p: '/estimate/', f: 1, r: 'l.instagram.com' }, { n: 'estimate_started', p: '/estimate/' },
@@ -201,9 +201,9 @@ function analyticsUnits() {
   same([got('visitors|'), got('pageviews|'), got('page_views|/estimate/'), got('page_visitors|/estimate/')].join(' '), '4 3 2 2', 'a day: visitors, views, per page');
   same([got('source|Instagram'), got('source|WhatsApp'), got(`source|${DIRECT}`), got('campaign|whatsapp\tgroup\tdrivers')].join(' '), '1 1 2 1', 'a day: sources and the campaign');
   same(['1 opened', '2 started', '3 saw a fare', '4 joined the waitlist'].map((s) => got(`funnel_estimate|${s}`)).join(' '), '3 2 2 1', 'a day: the estimator funnel, in people; a later step implies the earlier ones');
-  same([got('funnel_buddy|1 opened the form'), got('funnel_buddy|2 sent it'), got('buddy_source|WhatsApp'), got('signup_source|Instagram')].join(' '), '1 1 1 1', 'a day: Buddy recruitment and who signed up from where');
+  same([got('funnel_buddy|1 opened the form'), got('funnel_buddy|2 sent it'), got('buddy_source|WhatsApp'), got('signup_source|Instagram')].join(' '), '1 1 1 1', 'a day: partner recruitment and who signed up from where');
   same([got('dest|Shimla'), got('pickup|Sector 17, Chandigarh'), got('trip|One way'), got('ahead|1–3 days ahead'), got('weekday|Saturday'), got('fare_sum|'), got('km_sum|')].join(' '), '1 1 1 1 1 7811 114', 'a day: what was priced');
-  same([got('refused|Pickup\tConnaught Place, New Delhi'), got('problem|Mistyped phone number (Buddy application)'), got('speed|/beta/\tSlow'), got('speed_net|3g\tSlow')].join(' '), '1 1 1 1', 'a day: refusals, problems and speed');
+  same([got('refused|Pickup\tConnaught Place, New Delhi'), got('problem|Mistyped phone number (partner application)'), got('speed|/beta/\tSlow'), got('speed_net|3g\tSlow')].join(' '), '1 1 1 1', 'a day: refusals, problems and speed');
   same(got('click|/estimate/\testimate result\tJoin the Waitlist'), 1, 'a day: clicks by page, place and label');
 
   // PRD 10.2's names count as the names before them did: page_view, signup_completed
@@ -307,7 +307,7 @@ async function locked() {
     check(refused.status === 503 && json(refused)?.reason === 'not_configured' && json(refused)?.error === CODE_SEND_FAILED,
       `without the 2Factor key, a signup is refused: "${json(refused)?.error}" (${refused.status})`);
     const app = await post(dev.base, '/api/buddy', { type: 'individual', name: 'A B', phone: '9870871324', licence: 'PB01 2011', city: 'Mohali' });
-    same(app.status, 503, '…and so is a Buddy application');
+    same(app.status, 503, '…and so is a partner application');
     same((await post(dev.base, '/api/feedback', { estimate_id: 'est_nokey00000000001', vote: 'up' })).status, 200, 'a 👍 on a fare needs no code and still saves');
   } finally {
     await dev.stop();
@@ -333,6 +333,13 @@ async function endpoints() {
       const r = await raw(B, { path: from });
       check(r.status === 301 && r.headers.location === to, `${from} goes to ${to} for good (${r.status} ${r.headers.location || ''})`);
     }
+    // The driver terms' address before the rename to JustDrivers: on to /partner/terms/, for good, the query along.
+    same((await raw(B, { path: '/partner/terms/' })).status, 200, 'the Partner Terms of Use are served at /partner/terms/');
+    for (const [from, to] of [['/buddy/terms/', '/partner/terms/'], ['/buddy/terms', '/partner/terms/'], ['/Buddy/Terms/?ref=sms', '/partner/terms/?ref=sms']]) {
+      const r = await raw(B, { path: from });
+      check(r.status === 301 && r.headers.location === to, `${from} goes to ${to} for good (${r.status} ${r.headers.location || ''})`);
+    }
+    same((await raw(B, { path: '/buddy/' })).status, 404, '…and nothing else under /buddy/ moved');
     const bare = await raw(B, { path: '/kharar' });
     check([301, 307, 308].includes(bare.status) && bare.headers.location === '/kharar/', `/kharar goes to /kharar/ (${bare.status} ${bare.headers.location || ''})`);
     same((await raw(B, { path: '/chandigarhh' })).status, 404, 'a near miss is still not found');
@@ -387,7 +394,7 @@ async function endpoints() {
     same((await raw(B, { path: '/api/waitlist' })).status, 405, 'GET is not allowed');
     same((await post(B, '/api/nothing', {})).status, 404, 'unknown API paths are 404');
 
-    // Buddy applications: individual Buddies and driver agencies, from a network of
+    // Partner applications: individual drivers and driver agencies, from a network of
     // their own so the waitlist posts above don't use up its hourly allowance.
     const apply = (body) => post(B, '/api/buddy', body, { 'CF-Connecting-IP': '198.51.100.20' });
     const empty = await apply({ type: 'individual', name: ' ', phone: '', licence: '', city: '' });
@@ -406,7 +413,7 @@ async function endpoints() {
     // The downloads.
     const clients = await admin(B, '/admin/clients.csv');
     same(clients.status, 200, 'clients.csv downloads with the password');
-    check(/attachment; filename="ridebuddy-clients-\d{4}-\d{2}-\d{2}\.csv"/.test(clients.headers['content-disposition'] || ''), 'as a dated attachment');
+    check(/attachment; filename="justdrivers-clients-\d{4}-\d{2}-\d{2}\.csv"/.test(clients.headers['content-disposition'] || ''), 'as a dated attachment, named for JustDrivers');
     check(clients.text.startsWith('\uFEFF'), 'with a byte-order mark for Excel');
     const c = listRows(clients.text);
     const after = (row) => row.replace(/^\d+,\d{4}-\d{2}-\d{2} \d{2}:\d{2},/, '');
@@ -423,6 +430,7 @@ async function endpoints() {
 
     const buddies = await admin(B, '/admin/buddies.csv', { user: 'Admin' });
     same(buddies.status, 200, 'buddies.csv downloads (username in any case)');
+    check(/attachment; filename="justdrivers-drivers-\d{4}-\d{2}-\d{2}\.csv"/.test(buddies.headers['content-disposition'] || ''), `…as justdrivers-drivers-<date>.csv (${buddies.headers['content-disposition'] || ''})`);
     const b = listRows(buddies.text);
     same(b[0], `ID,Submitted (IST),Name,Phone,Licence,City or base,Phone verified,Consent,Consent version,Language,Repeat${ATTR_HEAD}`, 'buddies header');
     check(b[1].endsWith(',Voiku Zavadschi,+919870871324,VNS8893,Mohali,,,,,'), `an application row (${b[1]})`);
@@ -437,7 +445,7 @@ async function endpoints() {
 
     const dash = await admin(B, '/admin');
     const dv = visible(dash.text);
-    check(dash.status === 200 && /Client waitlist 9 entries · 7 different numbers/.test(dv) && /Buddy applications 2 entries · 1 number\b/.test(dv)
+    check(dash.status === 200 && /Client waitlist 9 entries · 7 different numbers/.test(dv) && /Driver applications 2 entries · 1 number\b/.test(dv)
       && /Driver agencies 2 entries · 1 number\b/.test(dv), `the admin page counts entries and numbers; votes without a phone are not signups (${dv.match(/Client waitlist[^.]*?numbers?/)?.[0]})`);
     check(/👍 The fare works 1 👎 It doesn’t 2/.test(dv), 'the dashboard counts the latest vote on each fare');
     check(/One-time codes: no 2Factor key ?, so no phone form can save\. Add TWOFACTOR_API_KEY as a Secret/.test(dv), 'the admin page says when the 2Factor key is missing');
@@ -449,7 +457,7 @@ async function endpoints() {
     check(listRows((await admin(B, '/admin/clients.csv')).text).at(-1).endsWith(',+919811100055,hero,New Chandigarh page,,,,,Yes,,'), '…named after its page in the list');
 
     // W08/B01: the consent box, the version of its wording and the language it was read in, kept with the application.
-    const VERSION = 'draft-2026-10-10 (pending CL-03)';
+    const VERSION = 'draft-2026-12-03 (pending CL-03)';
     const consentApp = { type: 'individual', name: 'Consent Test', phone: '9811100050', licence: 'PB01 20110012345', city: 'Mohali', consent_version: VERSION, language: 'hi' };
     same(json(await apply({ ...consentApp, consent: false }))?.errors?.consent, BUDDY_CONSENT_ERROR, 'an application without the consent tick is refused');
     same((await apply({ ...consentApp, consent: true })).status, 200, '…and saved with it');
@@ -478,7 +486,7 @@ async function endpoints() {
 
     // Getting in.
     const none = await raw(B, { path: '/admin' });
-    check(none.status === 401 && /^Basic /.test(none.headers['www-authenticate'] || ''), `no credentials: asked for them (${none.status})`);
+    check(none.status === 401 && /^Basic realm="JustDrivers admin"/.test(none.headers['www-authenticate'] || ''), `no credentials: asked for them, for "JustDrivers admin" (${none.status} ${none.headers['www-authenticate'] || ''})`);
     same((await admin(B, '/admin', { pass: 'wrong' })).status, 401, 'a wrong password is refused');
     same((await admin(B, '/admin', { user: 'root' })).status, 401, 'a wrong username is refused');
     const tries = [];
@@ -569,7 +577,7 @@ async function analytics() {
     check(/Visitors 2 ▲ 100% vs yesterday/.test(today) && /Pick 7 days or more/.test(today), `Today: two visitors, compared with yesterday (${today.match(/Visitors [^A-Z]*/)?.[0]})`);
 
     const daily = await admin(B, '/admin/daily.csv', at(TODAY));
-    same(csvRows(daily.text).join(' | '), 'Date,Visitors,Page views,Fares shown,Waitlist signups,Buddy applications,Agency applications | 2026-09-25,1,1,1,0,0,0 | 2026-09-26,2,4,0,0,0,0', 'the daily CSV: one row a day');
+    same(csvRows(daily.text).join(' | '), 'Date,Visitors,Page views,Fares shown,Waitlist signups,Driver applications,Agency applications | 2026-09-25,1,1,1,0,0,0 | 2026-09-26,2,4,0,0,0,0', 'the daily CSV: one row a day');
 
     const off = await admin(B, '/admin/exclude?on=1&days=7', at(TODAY));
     check(off.status === 303 && off.headers.location === '/admin?days=7#counting'
@@ -606,7 +614,7 @@ async function analytics() {
       { n: 'city_switched', p: '/kharar/', d: { from: 'kharar', to: 'mohali' } },
     ], { ip: '49.36.10.10', now: LATER, headers: { Cookie: `visitor_id=evts000000000000001; rb_sid=evsess00000001; rb_ft=${ft}` } })).status, 204, 'events of a later day are stored');
     const events = await admin(B, '/admin/events.csv?days=1', at(LATER));
-    check(events.status === 200 && /attachment; filename="ridebuddy-events-\d{4}-\d{2}-\d{2}\.csv"/.test(events.headers['content-disposition'] || ''), 'events.csv downloads, as a dated attachment');
+    check(events.status === 200 && /attachment; filename="justdrivers-events-\d{4}-\d{2}-\d{2}\.csv"/.test(events.headers['content-disposition'] || ''), 'events.csv downloads, as a dated attachment');
     const ev = csvRows(events.text);
     same(ev[0], 'Time (IST),Event,Page,Label,Where,Link,Details,Session ID,Visitor ID,Device,City,Country,UTM source,UTM medium,UTM campaign,UTM term,UTM content,Referrer,Landing page',
       'events.csv: its columns');
@@ -660,7 +668,7 @@ async function otp() {
   const stub = await startTwoFactorStub(8784);
   const dev = await startDev({
     port: 8785, password: PASSWORD,
-    vars: { RB_TEST: '1', TWOFACTOR_API_KEY: 'test-key-0001', TWOFACTOR_TEMPLATE: 'RideBuddy OTP', TWOFACTOR_API_BASE: stub.url, OTP_DAILY_CAP: '30' },
+    vars: { RB_TEST: '1', TWOFACTOR_API_KEY: 'test-key-0001', TWOFACTOR_TEMPLATE: 'JustDrivers OTP', TWOFACTOR_API_BASE: stub.url, OTP_DAILY_CAP: '30' },
   });
   const B = dev.base;
   const ip = (n) => ({ 'CF-Connecting-IP': `198.51.100.${n}` });
@@ -671,7 +679,7 @@ async function otp() {
     same(first.status, 202, 'a signup first gets a code');
     same(JSON.stringify(['otp', 'sentTo', 'resendIn', 'expiresIn'].map((k) => json(first)?.[k])), '["sent","+91 XXXXX XX101",30,300]', '…and is told where it went, masked');
     const sms = stub.messages.at(-1);
-    same(JSON.stringify([sms.method, sms.key, sms.phone, sms.template]), JSON.stringify(['GET', 'test-key-0001', '9811100101', 'RideBuddy OTP']),
+    same(JSON.stringify([sms.method, sms.key, sms.phone, sms.template]), JSON.stringify(['GET', 'test-key-0001', '9811100101', 'JustDrivers OTP']),
       'the code goes to 2Factor with the API key, the 10-digit number and the named template');
     check(/^\d{6}$/.test(sms.code), `…and a 6-digit code made by the Worker (${sms.code})`);
     same(csvRows((await admin(B, '/admin/clients.csv')).text).length, 1, 'nothing is on the list before the code');
@@ -718,7 +726,7 @@ async function otp() {
     same(stub.messages.length, quiet, '…neither sends an SMS');
 
     const individual = { type: 'individual', name: 'Harpreet Singh', phone: '9811100107', licence: 'PB01 20110012345', city: 'Mohali' };
-    same((await post(B, '/api/buddy', individual, ip(7))).status, 202, 'a Buddy application gets a code…');
+    same((await post(B, '/api/buddy', individual, ip(7))).status, 202, 'a partner application gets a code…');
     same((await post(B, '/api/buddy', { ...individual, code: stub.codeFor('+919811100107') }, ip(7))).status, 200, '…and saves with it');
     const agency = { type: 'agency', agency: 'Hill Drivers', contact: 'Ravi', phone: '9811100108', city: 'Mohali' };
     same((await post(B, '/api/buddy', agency, ip(8))).status, 202, 'so does an agency application…');

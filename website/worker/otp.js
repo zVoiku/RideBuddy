@@ -6,7 +6,7 @@
  *
  * The code is made here, and D1 keeps only a salted hash of it, for five
  * minutes and three tries. 2Factor's SMS OTP API only delivers it, in a
- * DLT-approved OTP template: 2Factor's default one, or RideBuddy's own once
+ * DLT-approved OTP template: 2Factor's default one, or JustDrivers' own once
  * TWOFACTOR_TEMPLATE names it (website/README.md).
  * The limits are PRD S5's: a new code after 30 seconds, three codes per
  * number and ten per network an hour, plus a site-wide daily cap so a flood

@@ -21,7 +21,7 @@
 /terms/
   Cache-Control: no-cache
 
-/buddy/terms/
+/partner/terms/
   Cache-Control: no-cache
 
 /chandigarh/
@@ -57,27 +57,12 @@
 /site.js
   Cache-Control: public, max-age=31536000, immutable
 
-# Pictures and the artboard's own files keep their names: a short cache.
+# Pictures keep their names: a short cache.
 /shared/img/*
   Cache-Control: public, max-age=300
 
-/beta/assets/*
-  Cache-Control: public, max-age=300
-
-/beta/vendor/*
-  Cache-Control: public, max-age=300
-
-/beta/_ds/*
-  Cache-Control: public, max-age=300
-
-/beta/support.js
-  Cache-Control: public, max-age=300
-
-/beta/rate-config.js
-  Cache-Control: public, max-age=300
-
-# The beta is a preview shared by link. Keep it out of search results — a
-# "coming soon" artboard is not what should rank for the brand.
+# Home lives at /beta/ while the root says "Coming soon". Keep it out of search
+# results until it moves to the root.
 /beta/*
   X-Robots-Tag: noindex, nofollow
 

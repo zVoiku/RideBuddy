@@ -1,12 +1,13 @@
 /* global React, ReactDOM */
 /**
- * /about/, /contact/, the legal pages and the city pages are static pages
- * (src/about, src/contact, src/cities …). This adds what needs a script: the
- * site header (with a city page's city menu), the "Join the Waitlist" pop-up
- * behind every [data-rb-waitlist] button, the Contact page's waitlist card, the
- * Buddy application behind every [data-rb-apply] link or button — opened
- * straight away by a /contact/#apply link, the one shared to recruit Buddies —
- * and the Buddy bands and footer link in the visitor's language (buddy.mjs).
+ * Home (/beta/), /about/, /contact/, the legal pages and the city pages are
+ * static pages (src/home, src/about, src/contact, src/cities …). This adds what
+ * needs a script: the site header (with a city page's city menu), the "Join
+ * the Waitlist" pop-up behind every [data-rb-waitlist] button, the Contact
+ * page's waitlist card, the partner application behind every [data-rb-apply]
+ * link or button — opened straight away by a /contact/#apply link, the one
+ * shared to recruit drivers — and the partner bands in the visitor's language
+ * (buddy.mjs).
  */
 import { initBuddyLang } from './buddy.mjs';
 import { SiteHeader } from './header.jsx';
@@ -16,7 +17,7 @@ import { ApplyPopup } from './apply.jsx';
 
 const { useState, useEffect } = React;
 
-/** The page, as body[data-page] names it: 'about', 'contact', a city's slug — also the `page` of a waitlist signup made on it (forms.js PAGES). */
+/** The page, as body[data-page] names it: 'home', 'about', 'contact', a city's slug — also the `page` of a waitlist signup made on it (forms.js PAGES). */
 const PAGE = document.body.getAttribute('data-page') || '';
 /** A city page's city (body[data-city]): the header shows the city menu. */
 const CITY = document.body.getAttribute('data-city') || null;

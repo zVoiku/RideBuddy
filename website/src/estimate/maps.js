@@ -29,7 +29,7 @@ export const MIN_TRIP_KM = FARE.min_trip_km;
 export const REFUSAL = {
   pickup_out_of_area: 'Pickups are within the Chandigarh Tricity.',
   destination_too_far: `Destinations within ${DESTINATION_RADIUS_KM} km of Chandigarh.`,
-  too_short: `RideBuddy is for outstation trips. Pick a destination ${MIN_TRIP_KM} km or more away.`,
+  too_short: `JustDrivers is for outstation trips. Pick a destination ${MIN_TRIP_KM} km or more away.`,
   route_not_found: 'No driving route found. Try a nearby place.',
   route_failed: 'Couldn’t calculate that route. Try again.',
   maps_failed: 'Maps are down. Try again in a few minutes.',

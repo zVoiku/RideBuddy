@@ -1,7 +1,7 @@
 /**
  * The site's forms: the client waitlist (every page's "Join the Waitlist", the
  * Contact page, /estimate/), the thumbs on fares shown at /estimate/, and
- * "Apply to be a Buddy" for individual Buddies and driver agencies. Validated
+ * "Apply to Drive" for individual drivers and driver agencies (partners). Validated
  * here, stored in D1, downloaded from /admin.
  *
  * A form that carries a phone number saves only with a one-time code (otp.js):
@@ -29,7 +29,7 @@ export const PAGES = {
   home: 'Home page', how: 'How It Works page', about: 'About page', contact: 'Contact page', estimate: 'Estimate page',
   ...Object.fromEntries(CITIES.map((c) => [c.slug, `${c.name} page`])),
 };
-/** The Buddy application's languages (src/shared/buddy.mjs). */
+/** The partner application's languages (src/shared/buddy.mjs). */
 const LANGUAGES = ['hi', 'en'];
 
 /** { source, page } for a waitlist post, or null for one this Worker doesn't know. */
