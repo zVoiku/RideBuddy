@@ -1,6 +1,9 @@
 # RideBuddy — developer guide
 
 Cross-platform app for car owners to hire drivers to drive their own car.
+The brand is now **JustDrivers** (renamed from RideBuddy, December 2026): the
+website says JustDrivers and calls drivers "drivers" ("partners" when they
+apply); the apps, the backend and this repository still say RideBuddy / Buddy.
 
 - **Frontend:** React Native + Expo (Expo Router, SDK 54) in `frontend/` — the
   customer app (car owners booking a driver)
@@ -26,14 +29,14 @@ RideBuddy-partner/     Driver app — self-contained Expo project, own package.j
   app/                 login, otp, (tabs)/*, trip/[id], nav/[id]
   src/                 api client, theme tokens, TripMap (native) + TripMap.web
   README.md            Lifecycle, privacy rules, and on-device run instructions
-website/               ridebuddy.co.in on Cloudflare Workers (see website/README.md)
-  build.mjs            builds dist/: holding page, /estimate/, /about/, /contact/, the city pages, the legal pages, /beta/ artboard
-  src/about, src/contact  static pages; src/shared/ holds what they and /estimate/ share
-                       (header, waitlist pop-up, Buddy form, code step, site.css, footer)
-  src/shared/buddy.mjs the Hindi-first Buddy copy, language switch and band; WHATSAPP_NUMBER ('' hides WhatsApp)
+website/               the JustDrivers site at ridebuddy.co.in on Cloudflare Workers (see website/README.md)
+  build.mjs            builds dist/: holding page, Home (/beta/), /estimate/, /about/, /contact/, the city pages, the legal pages
+  src/home, src/about, src/contact  static pages from the JustDrivers design; src/shared/ holds what they and
+                       /estimate/ share (header, waitlist pop-up, partner form, code step, site.css, footer)
+  src/shared/buddy.mjs the Hindi-first partner (driver) copy, language switch and band; WHATSAPP_NUMBER ('' hides WhatsApp)
   src/cities/          the six city pages (/chandigarh/ … /new-chandigarh/): copy, layout, routes.json
                        (Google's distances and times, re-measured by test/measure-routes.mjs)
-  src/privacy, src/terms, src/buddy/terms  legal placeholders (noindex) until Legal's text
+  src/privacy, src/terms, src/partner/terms  legal placeholders (noindex) until Legal's text (/buddy/terms/ 301s to /partner/terms/)
   src/site.js          the site's own analytics, attribution cookies and cookie notice (added to every page)
   worker/              Worker script: forms (+ one-time codes) and analytics -> D1, /admin lists + dashboard
 rates.json             Every fare rate (Rate Table v1.10) and the website's service area: read by the

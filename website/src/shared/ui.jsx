@@ -17,7 +17,7 @@ export const Input = DS.Input || (({ label, icon, error, ...rest }) => (
   <label className="rb-field"><span className="rb-label">{label}</span><input className="rb-input" {...rest} />{error && <span className="rb-error-msg">{error}</span>}</label>
 ));
 
-// Icons from the artboard.
+// Icons from the design.
 export const Icon = ({ d, size = 18, stroke = 'currentColor' }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {[].concat(d).map((p, i) => <path key={i} d={p} />)}
@@ -52,8 +52,7 @@ export const NETWORK_ERROR = 'Couldn’t connect. Check your connection and try 
  * buddy_interest_id) }; to { ok: false, otp: 'sent', sentTo, resendIn } when
  * the Worker has sent a one-time code to the number and wants it back
  * (website/worker/otp.js); or to { ok: false, error, errors, reason }. Never
- * throws: a failure is shown to the visitor, who can try again. The /beta
- * artboard carries the same helper (artboard-patches.mjs).
+ * throws: a failure is shown to the visitor, who can try again.
  */
 export async function postForm(path, body) {
   try {
@@ -117,7 +116,7 @@ export function CodeField({ id, value, onChange, error }) {
 }
 
 /**
- * The code as six boxes (the Buddy application, B02), drawn as the design
+ * The code as six boxes (the partner application, B02), drawn as the design
  * system's OtpInput draws them. One real field lies over the six, so the code
  * types in from the left box to the right, a pasted code or one filled in from
  * the SMS ("From Messages", autocomplete="one-time-code") lands whole, and
@@ -241,7 +240,7 @@ export function Done({ children }) {
  */
 const OTP_REASONS = { wrong: 'wrong_code', too_many: 'too_many_attempts', expired: 'expired' };
 
-/** PRD 10.2's `form` for phone_invalid and save_failed: a sign-up, or the Buddy form. */
+/** PRD 10.2's `form` for phone_invalid and save_failed: a sign-up, or the partner form. */
 export const formOf = (source) => (source === 'buddy' ? 'buddy' : 'signup');
 
 /**

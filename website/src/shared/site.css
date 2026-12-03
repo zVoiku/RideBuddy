@@ -1,9 +1,9 @@
 /*
- * The standalone pages' shared styles (/estimate/, /about/, /contact/, the city pages):
+ * The pages' shared styles (Home, /estimate/, /about/, /contact/, the city and legal pages):
  * the site header and phone menu, buttons, the phone-form parts and their
  * one-time code step, the pop-ups, the closing band and the footer, and the
- * sections the About and Contact pages are built from. Values follow the
- * /beta artboard and the Phase 1 design; tokens come from the design system
+ * sections Home, About, Contact and the city pages are built from. Values
+ * follow the JustDrivers Phase 1 design; tokens come from the design system
  * (_ds/.../styles.css, linked before this file).
  */
 * { box-sizing: border-box; }
@@ -26,15 +26,15 @@ body.rb-lock { overflow: hidden; }
 .rb-header__in {
   max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 72px;
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
-  /* As on /beta, whose header sizes content-box: 1200px of content plus the padding. */
+  /* As the design sizes it, content-box: 1200px of content plus the padding. */
   box-sizing: content-box;
 }
 .rb-brand { display: flex; align-items: center; gap: 10px; }
 .rb-brand img { width: 34px; height: 34px; display: block; }
-/* The wordmark and its beta tag (DS01), as the Phase 1 design sets them. */
+/* The JustDrivers wordmark and its beta tag (DS01), as the Phase 1 design sets them. */
 .rb-brand__word { display: flex; align-items: flex-start; gap: 4px; }
 .rb-brand__word > span:first-child {
-  font-family: var(--font-display), Urbanist, sans-serif; font-weight: 800; font-size: 21px; line-height: 1;
+  font-family: var(--font-display), Urbanist, sans-serif; font-weight: 700; font-size: 21px; line-height: 1;
   letter-spacing: -0.01em; color: var(--color-charcoal);
 }
 .rb-beta {
@@ -58,13 +58,13 @@ body.rb-lock { overflow: hidden; }
 .rb-citypick__pin { position: absolute; left: 12px; pointer-events: none; }
 .rb-citypick__chev { position: absolute; right: 14px; pointer-events: none; }
 @media (max-width: 480px) { .rb-has-city .rb-brand__word { display: none; } }
-/* The main site's header (the /beta artboard's), value for value. */
+/* The main site's header, as the design draws it, value for value. */
 .rb-nav { display: flex; align-items: center; gap: 26px; flex: 0 1 auto; min-width: 0; }
 .rb-nav a, .rb-nav a:hover {
   font-size: 15px; font-weight: 500; white-space: nowrap; color: var(--color-grey-500);
   padding: 6px 0; border-bottom: 2px solid transparent;
 }
-/* The page shown, as /beta marks it. */
+/* The page shown, as the design marks it. */
 .rb-nav a[aria-current="page"] { color: var(--color-charcoal); border-bottom-color: var(--color-green-500); }
 .rb-nav__cta { width: auto; flex: 0 0 auto; }
 .rb-burger {
@@ -147,7 +147,7 @@ button.rb-chip { min-height: 44px; }
   flex: 1; min-width: 0; border: none; outline: none; background: transparent; padding: 0 14px;
   font-family: inherit; font-size: 15px; letter-spacing: 0.02em; color: var(--color-charcoal);
 }
-/* Six boxes for the Buddy application's code (shared/ui.jsx OtpBoxes), as the design
+/* Six boxes for the partner application's code (shared/ui.jsx OtpBoxes), as the design
    system's OtpInput draws them, sharing the row on a narrow phone; one field lies over them. */
 .rb-otp { position: relative; display: flex; gap: 8px; }
 .rb-otp__box {
@@ -188,7 +188,7 @@ button.rb-chip { min-height: 44px; }
 .rb-done { display: flex; gap: 10px; align-items: center; background: var(--badge-confirmed-bg, #E8F3E8); border-radius: var(--radius-lg); padding: 16px; font-size: 15px; font-weight: 500; color: #1B5E20; }
 .rb-done svg { flex: 0 0 auto; }
 
-/* ----- Pop-ups: Join the waitlist, Apply to be a Buddy (shared/ui.jsx Dialog) --------- */
+/* ----- Pop-ups: Join the waitlist, Apply to Drive (shared/ui.jsx Dialog) -------------- */
 
 .rb-overlay {
   position: fixed; inset: 0; z-index: 70; background: rgba(30, 30, 26, .5);
@@ -217,7 +217,7 @@ button.rb-chip { min-height: 44px; }
   .rb-dialog { padding: 24px; }
 }
 
-/* Apply to be a Buddy: individual or agency, as two cards. */
+/* Apply to Drive: individual or agency, as two cards. */
 .rb-applyas, .rb-applyfleet { display: flex; flex-direction: column; gap: 8px; }
 .rb-applyas__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .rb-applyas__card {
@@ -252,7 +252,7 @@ button.rb-chip { min-height: 44px; }
   font-family: var(--font-display), Urbanist, sans-serif; font-weight: 800; font-size: clamp(26px, 3.6vw, 38px);
   line-height: 1.1; letter-spacing: -0.02em; margin: 0; color: var(--color-charcoal);
 }
-/* The legal pages (/privacy/, /terms/, /buddy/terms/): Legal's text, its version and date. */
+/* The legal pages (/privacy/, /terms/, /partner/terms/): Legal's text, its version and date. */
 .rb-legal p { font-size: 16px; line-height: 1.65; color: var(--color-charcoal); margin: 0 0 16px; max-width: 64ch; }
 .rb-legal .rb-legal__meta { font-size: 14px; color: var(--color-grey-500); margin: 14px 0 28px; }
 .rb-legal a { color: var(--color-green-700); text-decoration: underline; text-underline-offset: 2px; }
@@ -269,7 +269,7 @@ button.rb-chip { min-height: 44px; }
 .rb-hero__shade { position: absolute; inset: 0; pointer-events: none; }
 .rb-hero__shade--up { background: linear-gradient(to top, rgba(30,30,26,.72) 0%, rgba(30,30,26,.28) 42%, transparent 80%); }
 .rb-hero__shade--side { background: linear-gradient(to right, rgba(30,30,26,.82) 0%, rgba(30,30,26,.52) 38%, rgba(30,30,26,.08) 68%, transparent 100%); }
-/* Content-box, as on /beta: 1200px of content plus the padding. */
+/* Content-box, as the design sizes it: 1200px of content plus the padding. */
 .rb-hero__in { position: relative; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px 56px; box-sizing: content-box; }
 .rb-hero h1 {
   font-family: var(--font-display), Urbanist, sans-serif; font-weight: 800; font-size: clamp(34px, 5vw, 54px);
@@ -277,7 +277,7 @@ button.rb-chip { min-height: 44px; }
 }
 .rb-hero p { font-size: clamp(16px, 1.6vw, 19px); color: rgba(245, 240, 232, .86); margin: 14px 0 0; max-width: 52ch; }
 
-/* About: what RideBuddy is. */
+/* About: what JustDrivers is. */
 .rb-what { display: flex; flex-direction: column; gap: 14px; }
 .rb-what p { font-size: clamp(18px, 2vw, 21px); line-height: 1.65; color: var(--color-charcoal); margin: 0; text-wrap: pretty; }
 
@@ -338,7 +338,7 @@ button.rb-chip { min-height: 44px; }
 .rb-wlcard p { font-size: 15px; line-height: 1.6; color: var(--color-grey-500); margin: 0; text-wrap: pretty; }
 .rb-wlcard small { font-size: 12px; color: var(--color-grey-500); }
 
-/* Become a Buddy (Contact, and each city page): Hindi first, with English a tap away (shared/buddy.mjs). */
+/* Become a partner (Contact, and each city page): Hindi first, with English a tap away (shared/buddy.mjs). */
 .rb-buddyband { background: var(--color-green-50); border-top: 0.5px solid var(--border-hairline); padding: clamp(44px, 6vw, 72px) 24px; }
 .rb-buddyband__in { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; }
 .rb-buddyband__text { display: flex; flex-direction: column; gap: 10px; }
@@ -359,17 +359,19 @@ button.rb-chip { min-height: 44px; }
 }
 .rb-btn.rb-btn--wa:hover { background: var(--color-green-50); }
 
-/* हिंदी | English: a band's and the Buddy application's. 36px pills, as designed, each with a 44px tap area. */
+/* The language switch: a band's and the partner application's (sizes below). */
 .rb-langtoggle {
   display: inline-flex; align-self: flex-start; margin: 0; padding: 0; border-radius: var(--radius-full);
   background: var(--color-white); border: 1px solid var(--color-green-500);
 }
+/* हि | EN, as the JustDrivers design draws it: 32px pills, each still a 44px target to tap. */
 .rb-langtoggle button {
-  position: relative; min-height: 36px; min-width: 64px; padding: 0 14px; border: none; border-radius: var(--radius-full);
+  position: relative; min-height: 32px; min-width: 44px; padding: 0 10px; border: none; border-radius: var(--radius-full);
   cursor: pointer; background: transparent; color: var(--color-charcoal);
-  font-family: var(--font-body), 'DM Sans', 'Noto Sans Devanagari', sans-serif; font-size: 14px; font-weight: 500;
+  font-family: var(--font-body), 'DM Sans', 'Noto Sans Devanagari', sans-serif; font-size: 14px; font-weight: 600;
 }
-.rb-langtoggle button::after { content: ''; position: absolute; inset: -4px 0; }
+.rb-langtoggle button:lang(en) { font-size: 13px; letter-spacing: 0.04em; }
+.rb-langtoggle button::after { content: ''; position: absolute; inset: -6px 0; }
 .rb-langtoggle button[aria-pressed="true"] { background: var(--color-green-500); color: var(--color-parchment); }
 .rb-langtoggle button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(74, 92, 47, .18); }
 /* Hindi text: the brand fonts for Latin, Noto Sans Devanagari where it is installed (Android's own), else the system's. */
@@ -377,7 +379,7 @@ button.rb-chip { min-height: 44px; }
   --font-display: 'Urbanist', 'Noto Sans Devanagari', system-ui, sans-serif;
   --font-body: 'DM Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
 }
-/* The Buddy application: "Prefer WhatsApp?" (shown once there is a number). */
+/* The partner application: "Prefer WhatsApp?" (shown once there is a number). */
 .rb-walead {
   display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 16px; border-radius: var(--radius-lg);
   background: var(--color-green-50); border: 1px solid var(--color-green-100); color: var(--color-charcoal); font-size: 14px; line-height: 1.45;
@@ -385,6 +387,49 @@ button.rb-chip { min-height: 44px; }
 .rb-walead:hover { border-color: var(--color-green-300); color: var(--color-charcoal); }
 .rb-walead svg { flex: 0 0 auto; color: var(--color-green-500); }
 .rb-walead strong { font-weight: 600; color: var(--color-green-700); }
+
+/* ----- Home (/beta/, src/home), as the JustDrivers Phase 1 design lays it out ---------------- */
+/* The hero: the About hero, taller, with Home's own shades, a bigger headline and two CTAs. */
+.rb-hero--home { min-height: min(86vh, 720px); }
+.rb-hero--home .rb-hero__shade--up { background: linear-gradient(to top, rgba(30,30,26,.72) 0%, rgba(30,30,26,.3) 38%, transparent 78%); }
+.rb-hero--home .rb-hero__shade--side { background: linear-gradient(to right, rgba(30,30,26,.8) 0%, rgba(30,30,26,.52) 36%, rgba(30,30,26,.1) 64%, transparent 100%); }
+.rb-hero--home .rb-hero__in { padding-bottom: 72px; }
+.rb-hero--home h1 { font-size: clamp(36px, 5.6vw, 62px); line-height: 1.04; max-width: 16ch; }
+.rb-hero--home p { line-height: 1.55; margin-top: 20px; }
+.rb-hero__ctas { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; margin-top: 32px; }
+.rb-hero__btns { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.rb-hero__note { font-size: 13px; color: rgba(245, 240, 232, .7); }
+
+.rb-homesec { background: var(--color-white); padding: clamp(56px, 8vw, 104px) 24px; }
+.rb-homesec--parchment { background: var(--color-parchment); }
+.rb-homeh2 {
+  font-family: var(--font-display), Urbanist, sans-serif; font-weight: 800; font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.1; letter-spacing: -0.02em; margin: 0; color: var(--color-charcoal);
+}
+.rb-homeh2--after { margin-top: 14px; }
+
+/* How it works: three steps on parchment cards. */
+.rb-model { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.rb-model li {
+  background: var(--color-parchment); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 0.5px solid var(--border-hairline);
+  padding: 28px; display: flex; flex-direction: column; gap: 12px;
+}
+.rb-model__n { font-family: var(--font-display), Urbanist, sans-serif; font-weight: 800; font-size: 13px; color: var(--color-green-300); }
+.rb-model h3 { font-family: var(--font-display), Urbanist, sans-serif; font-weight: 700; font-size: 20px; margin: 0; color: var(--color-charcoal); }
+.rb-model p { font-size: 15px; line-height: 1.6; color: var(--color-grey-500); margin: 0; text-wrap: pretty; }
+
+/* Verified. Trained. Rated.: the city pages' block (below), the photo at its full 4:5. */
+.rb-trust--home .rb-trust__photo { max-height: none; }
+.rb-trust--home .rb-pillars { margin-top: 34px; }
+.rb-trust--home .rb-pillar p { color: var(--color-grey-500); }
+
+/* One driver. Two ways to travel. */
+.rb-services { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; margin-top: 40px; }
+.rb-services .rb-box { display: flex; flex-direction: column; gap: 12px; }
+.rb-services h3 { font-family: var(--font-display), Urbanist, sans-serif; font-weight: 700; font-size: 22px; margin: 0; color: var(--color-charcoal); }
+.rb-services p { font-size: 15px; line-height: 1.6; color: var(--color-grey-500); margin: 0; flex: 1; text-wrap: pretty; }
+.rb-services__go { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 8px; font-size: 15px; font-weight: 500; }
+.rb-services__note { font-size: 13px; color: var(--color-grey-500); margin: 24px 0 0; }
 
 /* ----- City pages (/chandigarh/ …, src/cities/page.mjs), as the Phase 1 design lays them out ---- */
 
@@ -534,8 +579,14 @@ button.rb-chip { min-height: 44px; }
 .rb-footer__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 36px; }
 .rb-footer__brand { display: flex; flex-direction: column; gap: 12px; }
 .rb-footer__logo { display: flex; align-items: center; gap: 10px; }
-.rb-footer__logo img { width: 30px; height: 30px; display: block; }
-.rb-footer__logo span { font-family: var(--font-display), Urbanist, sans-serif; font-weight: 800; font-size: 19px; color: var(--color-parchment); }
+.rb-footer__logo img { width: 40px; height: 40px; display: block; }
+/* The wordmark over its tagline, "Book. Rest. Arrive." */
+.rb-footer__name { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rb-footer__name > span:first-child { font-family: var(--font-display), Urbanist, sans-serif; font-weight: 700; font-size: 20px; line-height: 1; color: var(--color-parchment); }
+.rb-footer__tagline {
+  font-family: var(--font-body), 'DM Sans', sans-serif; font-size: 10px; line-height: 1; letter-spacing: 0.2em;
+  text-transform: uppercase; white-space: nowrap; color: var(--color-green-300);
+}
 .rb-footer__brand p { font-size: 13px; line-height: 1.6; color: rgba(245, 240, 232, .55); margin: 0; }
 .rb-footer__col { display: flex; flex-direction: column; gap: 12px; }
 .rb-footer__col h2 {

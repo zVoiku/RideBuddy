@@ -113,11 +113,11 @@ export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday',
 const TRIPS = { round: 'Round trip', one: 'One way', hourly: 'Hourly' };
 /** A form, by PRD 10.2's `form` (signup, buddy, feedback) or the names pages cached before it sent. */
 const FORMS = {
-  signup: 'a sign-up form', buddy: 'Buddy application', feedback: 'fare 👍/👎',
+  signup: 'a sign-up form', buddy: 'partner application', feedback: 'fare 👍/👎',
   contact: 'Contact page', estimate: 'estimate page', waitlist: 'Join the Waitlist pop-up', agency: 'agency application',
 };
 /** Where a one-time code was asked for, by PRD 10.2's `source`. */
-const CODE_SOURCES = { estimate: 'under an estimate', hero: 'Join the Waitlist', buddy: 'Buddy application' };
+const CODE_SOURCES = { estimate: 'under an estimate', hero: 'Join the Waitlist', buddy: 'Partner application' };
 /**
  * Why a one-time code didn't go through: otp_failed's `cause` (the Worker's own
  * reason, where it says more) or `reason` (PRD 10.2), or `kind` from before.

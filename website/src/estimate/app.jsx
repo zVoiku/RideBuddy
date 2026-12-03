@@ -17,11 +17,10 @@ import {
   postForm, TERMS, track, useCodeForm, WAITLIST_JOINED,
 } from '../shared/ui.jsx';
 import { SiteHeader } from '../shared/header.jsx';
-import { initBuddyLang } from '../shared/buddy.mjs';
 
 const { useState, useEffect, useRef } = React;
 
-// Icons from the artboard.
+// Icons from the design.
 const PIN = 'M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0';
 const NAV = 'm3 11 19-9-9 19-2-8-8-2z';
 // The sections under the map: a round trip's arrows (or one way's), a calendar for the days.
@@ -116,15 +115,15 @@ function LongDrive({ driveThrough, onChange }) {
       <div className="rb-long__body">
         <p className="rb-long__warn">
           {driveThrough
-            ? 'Driving through without a rest stop. You and your Buddy both agree before the trip.'
-            : `This trip needs more than ${FARE.long_drive_threshold_h} hours of driving. Your Buddy needs rest for a safe trip. The fare includes a rest stop.`}
+            ? 'Driving through without a rest stop. You and your driver both agree before the trip.'
+            : `This trip needs more than ${FARE.long_drive_threshold_h} hours of driving. Your driver needs rest for a safe trip. The fare includes a rest stop.`}
         </p>
         <label className="rb-switch" htmlFor="rb-drive-through">
           <input id="rb-drive-through" type="checkbox" role="switch" checked={driveThrough} onChange={(e) => onChange(e.target.checked)} />
           <span className="rb-switch__track" aria-hidden="true"><span className="rb-switch__thumb" /></span>
           <span>
             <span className="rb-switch__label">Drive through without a rest stop</span>
-            <span className="rb-switch__sub">Only if you and your Buddy both agree.</span>
+            <span className="rb-switch__sub">Only if you and your driver both agree.</span>
           </span>
         </label>
       </div>
@@ -835,9 +834,9 @@ function App() {
   // drive's plan is said once, beside its switch (LongDrive).
   const conditions = result ? (() => {
     const out = [];
-    out.push({ text: `Includes ${result.duty_hours_per_day} hours of your Buddy's time from pickup.` });
-    out.push({ text: "Includes your Buddy's food." });
-    if (result.stay_included) out.push({ text: `Includes your Buddy's stay for ${result.stay_nights} ${result.stay_nights === 1 ? 'night' : 'nights'}.` });
+    out.push({ text: `Includes ${result.duty_hours_per_day} hours of your driver's time from pickup.` });
+    out.push({ text: "Includes your driver's food." });
+    if (result.stay_included) out.push({ text: `Includes your driver's stay for ${result.stay_nights} ${result.stay_nights === 1 ? 'night' : 'nights'}.` });
     if (result.night_charge_applied) out.push({ text: `Includes a night charge. Your trip runs between ${fmtClock(FARE.night_start)} and ${fmtClock(FARE.night_end)}.` });
     out.push({ text: 'Tolls are extra, paid by you on the road.', excluded: true });
     out.push({ text: `Extra time is ${formatINR(FARE.extra_time_per_min)} a minute, added to the final fare.`, excluded: true });
@@ -896,7 +895,7 @@ function App() {
 
                 {multiDay && (
                   <div className="rb-stay">
-                    <span className="rb-stay__q">Will you arrange your Buddy's overnight stay?</span>
+                    <span className="rb-stay__q">Will you arrange your driver's overnight stay?</span>
                     <div className="rb-chips">
                       <Chip selected={!stayArranged} onClick={() => setStayArranged(false)} data-rb-label="Arranging the stay: No">No</Chip>
                       <Chip selected={stayArranged} onClick={() => setStayArranged(true)} data-rb-label="Arranging the stay: Yes">Yes</Chip>
@@ -1017,8 +1016,6 @@ function App() {
   );
 }
 
-// The footer's Buddy link in the visitor's Buddy language (shared/buddy.mjs).
-initBuddyLang();
 // The header's "Get an Estimate" stays on this page and brings back the form.
 ReactDOM.createRoot(document.getElementById('rb-header')).render(<SiteHeader onGetEstimate={() => window.dispatchEvent(new CustomEvent('rb-get-estimate'))} />);
 ReactDOM.createRoot(document.getElementById('app')).render(<App />);

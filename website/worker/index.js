@@ -6,13 +6,15 @@
  *
  *   POST /api/waitlist   client waitlist (every page, /estimate/)    forms.js
  *   POST /api/feedback   👍/👎 on a fare at /estimate/                forms.js
- *   POST /api/buddy      "Apply to be a Buddy", Buddies and agencies forms.js
+ *   POST /api/buddy      "Apply to Drive": drivers and agencies       forms.js
  *                        (both phone forms save only after a         otp.js
  *                        one-time code, sent through 2Factor)
  *   POST /api/e          the site's own analytics (src/site.js)      analytics.js
  *   GET  /admin …        lists, analytics, downloads, behind a password  admin.js
  *   GET  /Chandigarh …   a city page's address spelt another way: 301 to its page
  *                        (/chandigarh/; src/cities/list.mjs)
+ *   GET  /buddy/terms/   the driver terms' address before the rename to
+ *                        JustDrivers: 301 to /partner/terms/ (MOVED)
  *
  * Nothing is emailed: the lists and the analytics live in D1 (binding DB).
  * The tables create themselves on first use. See website/README.md.
@@ -24,6 +26,9 @@ import { handleForm } from './forms.js';
 import { json, plain } from './http.js';
 
 const SAVE_FAILED = 'We couldn’t save that just now. Please try again.';
+
+/** Pages that moved, by their old path (no trailing slash, lower case): where they live now. */
+const MOVED = { '/buddy/terms': '/partner/terms/' };
 
 export default {
   async fetch(request, env, ctx) {
@@ -40,8 +45,12 @@ export default {
       console.error('worker error', e?.stack || e);
       return path.startsWith('/api/') ? json(500, { ok: false, error: SAVE_FAILED }) : plain(500, 'Something went wrong.');
     }
+    const reading = request.method === 'GET' || request.method === 'HEAD';
+    // A page that moved: to its new address, for good, the query along.
+    const moved = reading && MOVED[path.toLowerCase()];
+    if (moved) return new Response(null, { status: 301, headers: { Location: `${moved}${url.search}`, 'Cache-Control': 'public, max-age=3600' } });
     // /Chandigarh, /new_chandigarh, /NewChandigarh/ …: the city page, for good. The query (a campaign's tags) goes along.
-    const city = (request.method === 'GET' || request.method === 'HEAD') && cityFromPath(url.pathname);
+    const city = reading && cityFromPath(url.pathname);
     if (city && url.pathname !== `/${city}/`) {
       return new Response(null, { status: 301, headers: { Location: `/${city}/${url.search}`, 'Cache-Control': 'public, max-age=3600' } });
     }

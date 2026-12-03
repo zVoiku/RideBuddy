@@ -62,7 +62,7 @@
 
   // Campaign parameters (and ?internal) ride along to the site's other pages:
   // on every same-site link as it is clicked, and through rbCarry() for the
-  // pages' scripted navigation (the header's "Get an Estimate", /beta's links).
+  // pages' scripted navigation (the header's "Get an Estimate", the city menu).
   const CARRY = [...UTM, 'internal'];
   function carry(url) {
     try {
@@ -91,7 +91,7 @@
   // ----- Cookie notice --------------------------------------------------------------------
 
   // Placeholder wording until Product supplies CL-01; the Privacy Policy says the rest (PRD A5).
-  const NOTICE = 'RideBuddy uses cookies to remember how you found us and to count visits. Nothing is shared with advertisers.';
+  const NOTICE = 'JustDrivers uses cookies to remember how you found us and to count visits. Nothing is shared with advertisers.';
   if (!getCookie('rb_cookie_ok')) {
     const bar = document.createElement('div');
     bar.id = 'rb-cookie';
@@ -155,7 +155,7 @@
     if (!timer) timer = setTimeout(flush, 1500);
   }
 
-  // ----- Page views, including /beta/'s in-page pages ------------------------------
+  // ----- Page views, a #hash's too (/contact/#apply) -------------------------------
 
   let lastPage = '';
   let landed = false;

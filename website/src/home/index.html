@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JustDrivers — Your car. Your comfort. A driver you can trust.</title>
+<meta name="description" content="Verified, trained drivers for outstation trips from the Chandigarh Tricity, in your own car. See your fare and join the waitlist.">
+<!-- Home lives at /beta/ while the root says "Coming soon": kept out of search results until it moves there (src/_headers says so too). -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F5F0E8">
+<!-- partial:head -->
+<meta property="og:title" content="JustDrivers — Your car. Your comfort. A driver you can trust.">
+<meta property="og:description" content="Verified, trained drivers for outstation trips from the Chandigarh Tricity, in your own car.">
+<meta property="og:url" content="https://ridebuddy.co.in/beta/">
+<!-- Links into the old artboard's pages go on to theirs: /beta/#about, #contact and #apply (the application, shared to recruit drivers). -->
+<script>(function () { var to = { '#about': '/about/', '#contact': '/contact/', '#apply': '/contact/#apply' }[location.hash]; if (to) location.replace(to); else if (location.hash === '#how-it-works') history.replaceState(null, '', location.pathname + location.search); })();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="/shared/img/home-hero-1376.webp" imagesrcset="/shared/img/home-hero-800.webp 800w, /shared/img/home-hero-1376.webp 1376w" imagesizes="100vw">
+<link rel="stylesheet" href="__DS_DIR__/styles.css">
+<link rel="stylesheet" href="/shared/site.css">
+</head>
+<body data-page="home">
+<!-- SiteHeader (shared/header.jsx) renders the full header here; the logo shows while scripts load. -->
+<header class="rb-header" id="rb-header">
+  <div class="rb-header__in">
+    <a class="rb-brand" href="__HOME__" aria-label="JustDrivers home">
+      <img src="/logomark.svg" alt="">
+      <span class="rb-brand__word"><span>JustDrivers</span><span class="rb-beta">beta</span></span>
+    </a>
+  </div>
+</header>
+<!-- Home, as the JustDrivers Phase 1 design lays it out: the hero, how it works, the driver standard and the two ways to travel; then the closing band and the footer. -->
+<main>
+  <section class="rb-hero rb-hero--home" data-screen-label="Home — Hero">
+    <img class="rb-hero__img" src="/shared/img/home-hero-1376.webp" srcset="/shared/img/home-hero-800.webp 800w, /shared/img/home-hero-1376.webp 1376w" sizes="100vw"
+      alt="A driver beside a white SUV on a mountain road in Himachal" fetchpriority="high">
+    <div class="rb-hero__shade rb-hero__shade--up"></div>
+    <div class="rb-hero__shade rb-hero__shade--side"></div>
+    <div class="rb-hero__in">
+      <h1>Your car. Your comfort. A driver you can trust.</h1>
+      <p>Verified, trained drivers for outstation trips from the Chandigarh Tricity, in your own car.</p>
+      <div class="rb-hero__ctas">
+        <div class="rb-hero__btns">
+          <a class="rb-btn rb-btn--primary rb-btn--lg rb-btn--auto" href="/estimate/">Get an Estimate</a>
+          <button type="button" class="rb-btn rb-btn--ghost-light rb-btn--auto" data-rb-waitlist>Join the Waitlist</button>
+        </div>
+        <span class="rb-hero__note">Know your fare before you decide.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="rb-homesec" data-screen-label="Home — Model">
+    <div class="rb-wrap">
+      <div class="rb-eyebrow">How it works</div>
+      <h2 class="rb-homeh2 rb-homeh2--after">Your car. Our driver. That's it.</h2>
+      <ol class="rb-model">
+        <li><span class="rb-model__n">01</span><h3>Estimate your trip.</h3><p>Route, dates, trip type. A specific fare in seconds — right here on this page.</p></li>
+        <li><span class="rb-model__n">02</span><h3>Meet your driver.</h3><p>Verified and trained. At your door on time. Rated by customers.</p></li>
+        <li><span class="rb-model__n">03</span><h3>Ride in your own car.</h3><p>Your seats. Your music. Your family. Your driver handles the road.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="rb-homesec rb-homesec--parchment" data-screen-label="Home — Trust">
+    <div class="rb-wrap rb-trust rb-trust--home">
+      <div class="rb-trust__photo">
+        <img src="/shared/img/buddy-solo-960.webp" srcset="/shared/img/buddy-solo-480.webp 480w, /shared/img/buddy-solo-960.webp 960w" sizes="(min-width: 760px) 568px, calc(100vw - 48px)" width="960" height="1200"
+          alt="A driver beside a customer's car in the driveway" loading="lazy">
+      </div>
+      <div>
+        <h2 class="rb-homeh2">Verified. Trained. Rated.</h2>
+        <div class="rb-pillars">
+          <div class="rb-pillar"><div class="rb-pillar__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div><h3>Background-verified.</h3><p>Every driver is verified before their first trip.</p></div></div>
+          <div class="rb-pillar"><div class="rb-pillar__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div><h3>Formally trained.</h3><p>Hill roads, night driving, customer care — trained for all of it.</p></div></div>
+          <div class="rb-pillar"><div class="rb-pillar__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></div><div><h3>Continuously rated.</h3><p>Every trip is rated. Only trusted drivers stay on the road.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rb-homesec" data-screen-label="Home — Services">
+    <div class="rb-wrap rb-wrap--1000">
+      <h2 class="rb-homeh2">One driver. Two ways to travel.</h2>
+      <div class="rb-services">
+        <div class="rb-box">
+          <h3>Round trips.</h3>
+          <p>Shimla, Manali, Kasauli and back. Your driver stays with the trip — there for every leg.</p>
+          <a class="rb-services__go" href="/estimate/?type=round" data-rb-label="Estimate this trip: Round trips">Estimate this trip<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="rb-box">
+          <h3>One-way trips.</h3>
+          <p>Drop &amp; Return — your driver takes you there and heads home. Or Reach &amp; Drive — your driver brings you back.</p>
+          <a class="rb-services__go" href="/estimate/?type=one" data-rb-label="Estimate this trip: One-way trips">Estimate this trip<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </div>
+      <p class="rb-services__note">Scheduled bookings — coming soon.</p>
+    </div>
+  </section>
+</main>
+<!-- partial:closer -->
+<!-- partial:footer -->
+<script src="/vendor/react.production.min.js"></script>
+<script src="/vendor/react-dom.production.min.js"></script>
+<script src="__DS_DIR__/_ds_bundle.js"></script>
+<script src="/shared/pages.js"></script>
+</body>
+</html>

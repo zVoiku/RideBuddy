@@ -1,45 +1,33 @@
 /**
  * Assembles dist/ — the directory Cloudflare serves.
  *
- *   dist/index.html      holding page (from src/)
+ *   dist/index.html      holding page, "Coming soon" (from src/)
+ *   dist/beta/           Home (src/home): the site's home page while the root
+ *                        says "Coming soon" — every page's logo and "Home" lead here
  *   dist/estimate/       the fare estimator: React page precompiled with esbuild
  *   dist/about/          About and Contact: static pages (src/about, src/contact),
  *   dist/contact/          with the closing band and footer filled in from src/shared
  *   dist/chandigarh/ …   the six city pages (src/cities): one layout, each city's own
  *                        copy, trips with measured distances and "From" fares
- *   dist/shared/         what those three pages share: site.css, pages.js (the About
- *                        and Contact pages' header, pop-ups and forms), img/
- *   dist/beta/           the design-canvas artboard from ../Webpage
+ *   dist/privacy/ …      the legal pages: /privacy/, /terms/, /partner/terms/
+ *   dist/shared/         what those pages share: site.css, pages.js (their header,
+ *                        pop-ups and forms), img/
  *   dist/_ds/            the design system (tokens + component bundle), shared
  *   dist/vendor/         React / ReactDOM, shared
  *
- * ../Webpage is the single source of truth for the artboard and is never
- * modified. Several things are fixed up on the way through, all of which
- * matter in production:
- *
- *   1. The artboard is named "RideBuddy Website.dc.html" — a space in a URL.
- *      It becomes beta/index.html so /beta/ resolves.
- *   2. support.js pulls React, ReactDOM and @babel/standalone from unpkg.com at
- *      runtime. A third-party CDN outage would blank the page, so they are
- *      vendored from node_modules and the URLs rewritten to relative paths.
- *   3. The three hero PNGs total ~4.8 MB. They are re-encoded to WebP and the
- *      references rewritten. Most of our traffic is Indian mobile.
- *   4. The artboard's own estimator is superseded by /estimate/. Every CTA that
- *      opened it now navigates there, so there is one estimator, not two.
- *   5. Its About and Contact pages, and its "Apply to be a Buddy" form, are
- *      superseded by /about/ and /contact/ (/contact/#apply): their links lead
- *      there, old /beta/#about, #contact and #apply links are sent on, and
- *      what remains — Home and its "Join the Waitlist" pop-up — saves through
- *      the site's Worker (website/worker).
- *
- * 4 and 5 are text patches, listed in artboard-patches.mjs.
+ * Every page is built from the JustDrivers Phase 1 design with the site's own
+ * stylesheet and scripts. ../Webpage supplies the design system and the
+ * photos; it is never modified. (Home used to be the design canvas itself,
+ * compiled in the browser and patched on the way through; it is a static page
+ * like the others now.)
  *
  * The fare rates come from rates.json at the repo root — the file the backend
- * reads — compiled into /estimate/ and into the artboard's rate-config.js, so
- * a rate changes in one place for every platform.
+ * reads — compiled into /estimate/ and the city pages, so a rate changes in one
+ * place for every platform.
  *
- * Every page — holding page, estimator, About, Contact, artboard — also gets
- * the site's own analytics, src/site.js, served as /site.js.
+ * Every page — holding page, Home, estimator, About, Contact, the city and
+ * legal pages — also gets the site's own analytics, src/site.js, served as
+ * /site.js.
  *
  * The scripts and stylesheet built here (VERSIONED) are asked for by their
  * content, "/site.js?v=<hash>": pages are checked with Cloudflare on every
@@ -57,23 +45,23 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { build as esbuild, transform } from 'esbuild';
 import sharp from 'sharp';
-import { ARTBOARD_PATCHES } from './artboard-patches.mjs';
 import { bandHtml } from './src/shared/buddy.mjs';
 
 const require = createRequire(import.meta.url);
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const SRC = path.join(HERE, 'src');
+// The design system (_ds) and the photos (assets/).
 const CANVAS = path.join(HERE, '..', 'Webpage');
 const OUT = path.join(HERE, 'dist');
 const BETA = path.join(OUT, 'beta');
 
-// Where Home lives — the artboard, until it moves to the root. The standalone
-// pages' logo, header and footer link here (__HOME__).
+// Where Home lives (src/home), until it moves to the root. Every page's logo,
+// header and footer link here (__HOME__).
 const HOME = '/beta/';
 // The static pages built from src/<name>/index.html, beside the estimator.
-const PAGES = ['about', 'contact', 'privacy', 'terms', 'buddy/terms'];
+const PAGES = ['about', 'contact', 'privacy', 'terms', 'partner/terms'];
 // Source folders that are not copied as they are: each is built below.
-const BUILT = ['estimate', 'shared', 'cities', ...PAGES];
+const BUILT = ['home', 'estimate', 'shared', 'cities', ...PAGES];
 
 // `exports` maps stop these packages resolving deep subpaths directly, so
 // locate each package root via its package.json and join from there.
@@ -82,21 +70,6 @@ const pkgFile = (pkg, rel) =>
 
 const REACT = pkgFile('react', 'umd/react.production.min.js');
 const REACT_DOM = pkgFile('react-dom', 'umd/react-dom.production.min.js');
-
-/** unpkg URL -> the module file to vendor in its place. */
-const VENDOR = {
-  'https://unpkg.com/react@18.3.1/umd/react.production.min.js': REACT,
-  'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js': REACT_DOM,
-  'https://unpkg.com/@babel/standalone@7.29.0/babel.min.js': pkgFile('@babel/standalone', 'babel.min.js'),
-};
-
-/**
- * Copied verbatim into beta/. Everything else in ../Webpage is authoring-only;
- * its rate-config.js is rebuilt from rates.json instead (step 4).
- */
-const CARRY = ['_ds', 'assets'];
-
-const kb = (n) => `${Math.round(n / 1024)} KB`;
 
 /** Every page loads the site's own analytics (src/site.js, served as /site.js). */
 const SITE_SCRIPT = '<script src="/site.js" defer></script>';
@@ -148,12 +121,12 @@ async function htmlFiles(dir, rel = '') {
 /**
  * A standalone page's HTML as served: the design system's folder and Home's
  * path filled in, each <!-- partial:name --> replaced by src/shared/name.html
- * (the closing band, the footer), the Contact page's Buddy band
+ * (the closing band, the footer), the Contact page's partner band
  * (<!-- buddyband:contact -->, shared/buddy.mjs), and the analytics added.
  */
 async function standalone(html, what, dsDir) {
   const filled = (await fillPartials(html.replaceAll('__DS_DIR__', `/_ds/${dsDir}`)))
-    .replace('<!-- buddyband:contact -->', () => bandHtml('contact', 'Contact — Become a Buddy').replace(/\n/g, '\n  '));
+    .replace('<!-- buddyband:contact -->', () => bandHtml('contact', 'Contact — Become a partner').replace(/\n/g, '\n  '));
   const out = withSiteScript(filled.replaceAll('__HOME__', HOME), what);
   if (/__[A-Z_]+__|<!-- (partial|buddyband):/.test(out)) throw new Error(`${what} has a placeholder build.mjs does not fill`);
   return out;
@@ -222,26 +195,6 @@ const websiteRates = {
   },
 };
 
-function patchArtboard(html) {
-  for (const p of ARTBOARD_PATCHES) {
-    if (p.cut) {
-      // Everything from the first marker up to (not including) the second goes;
-      // each marker must appear exactly once, in that order.
-      const [start, end] = p.cut;
-      const counts = [start, end].map((m) => html.split(m).length - 1);
-      const i = html.indexOf(start), j = html.indexOf(end);
-      if (counts.join() !== '1,1' || j < i) throw new Error(`artboard cut "${p.why}": markers found ${counts.join(' and ')} times — the canvas changed; update artboard-patches.mjs`);
-      html = html.slice(0, i) + (p.to || '') + html.slice(j);
-      continue;
-    }
-    const want = p.count ?? 1;
-    const n = html.split(p.from).length - 1;
-    if (n !== want) throw new Error(`artboard patch "${p.why}" matched ${n} times, expected ${want} — the canvas changed; update artboard-patches.mjs`);
-    html = html.replaceAll(p.from, () => p.to);
-  }
-  return html;
-}
-
 async function main() {
   await loadEnv();
   const key = mapsKey();
@@ -283,9 +236,12 @@ async function main() {
     define: { ...jsx.define, __GOOGLE_MAPS_BROWSER_KEY__: JSON.stringify(key) },
   });
 
-  // 3b. About and Contact: static pages, and the script for their header,
-  //     pop-ups and forms; the stylesheet all three pages share; the About
-  //     hero in two sizes (most of our traffic is Indian mobile).
+  // 3a. Home (src/home), at /beta/ while the root says "Coming soon".
+  await writeFile(path.join(BETA, 'index.html'), await standalone(await readFile(path.join(SRC, 'home', 'index.html'), 'utf8'), 'Home', dsDir));
+
+  // 3b. About, Contact and the legal pages: static pages, and the script for
+  //     their header, pop-ups and forms; the stylesheet they all share; the
+  //     heroes in two sizes (most of our traffic is Indian mobile).
   for (const page of PAGES) {
     await mkdir(path.join(OUT, page), { recursive: true });
     const html = await standalone(await readFile(path.join(SRC, page, 'index.html'), 'utf8'), `the ${page} page`, dsDir);
@@ -309,81 +265,32 @@ async function main() {
     await sharp(path.join(CANVAS, 'assets', 'family-departure.png')).resize({ width, withoutEnlargement: true })
       .webp({ quality: 80 }).toFile(path.join(SHARED, 'img', `family-departure-${width}.webp`));
   }
-  // The city pages' photos: the Home hero (16:10) and the Buddy (4:5), two widths each.
+  for (const width of [800, 1376]) {
+    await sharp(path.join(CANVAS, 'assets', 'hero-mountain-road.png')).resize({ width, withoutEnlargement: true })
+      .webp({ quality: 80 }).toFile(path.join(SHARED, 'img', `home-hero-${width}.webp`));
+  }
+  // The city pages' photos (Home's trust photo too): the Home hero (16:10) and the driver (4:5), two widths each.
   for (const [img, ratio] of [[CITY_IMAGES.hero, 10 / 16], [CITY_IMAGES.trust, 5 / 4]]) {
     for (const width of img.widths) {
       await sharp(path.join(CANVAS, 'assets', img.file)).resize(width, Math.round(width * ratio), { fit: 'cover' })
         .webp({ quality: 80 }).toFile(path.join(SHARED, 'img', `${img.name}-${width}.webp`));
     }
   }
-  await cp(path.join(CANVAS, 'assets', 'ridebuddy-logomark-parchment.svg'), path.join(SHARED, 'img', 'logomark-parchment.svg'));
   // Every page's icons and sharing card (src/shared/head.html): the logomark as
   // PNGs for browsers that take no SVG icon, and the Home hero cropped to 1200×630.
+  // The mark is a Trail Green box: the home-screen icon fills its square with
+  // that green, and the phone rounds the corners itself.
   const mark = path.join(SRC, 'logomark.svg');
   await sharp(mark, { density: 300 }).resize(32, 32).png().toFile(path.join(SHARED, 'img', 'favicon-32.png'));
-  await sharp(mark, { density: 300 }).resize(140, 140).extend({ top: 20, bottom: 20, left: 20, right: 20, background: '#F5F0E8' })
-    .flatten({ background: '#F5F0E8' }).png().toFile(path.join(SHARED, 'img', 'apple-touch-icon.png'));
+  await sharp(mark, { density: 300 }).resize(180, 180).flatten({ background: '#4A5C2F' })
+    .png().toFile(path.join(SHARED, 'img', 'apple-touch-icon.png'));
   await sharp(path.join(CANVAS, 'assets', 'hero-mountain-road.png')).resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 82 })
     .toFile(path.join(SHARED, 'img', 'og.jpg'));
 
-  // 4. Carry the artboard's dependencies across, and give it the shared rates
-  //    and engine in place of the canvas's own copy.
-  for (const entry of CARRY) {
-    await cp(path.join(CANVAS, entry), path.join(BETA, entry), { recursive: true });
-  }
-  await esbuild({
-    entryPoints: [path.join(SRC, 'estimate', 'artboard-rates.js')],
-    outfile: path.join(BETA, 'rate-config.js'),
-    bundle: true, minify: true, format: 'esm', target: ['es2020'],
-    legalComments: 'none', logLevel: 'warning', plugins: [websiteRates],
-  });
-
-  // 5. Vendor the artboard's runtime deps and repoint support.js at them.
-  await mkdir(path.join(BETA, 'vendor'), { recursive: true });
-  let support = await readFile(path.join(CANVAS, 'support.js'), 'utf8');
-  for (const [url, file] of Object.entries(VENDOR)) {
-    const name = path.basename(file);
-    await cp(file, path.join(BETA, 'vendor', name));
-    if (!support.includes(url)) throw new Error(`support.js no longer references ${url}`);
-    support = support.replaceAll(url, `./vendor/${name}`);
-  }
-  await writeFile(path.join(BETA, 'support.js'), support);
-
-  // 6. PNG -> WebP, and rewrite the references.
-  const pngs = (await readdir(path.join(CANVAS, 'assets'))).filter((f) => f.endsWith('.png'));
-  const rewrites = new Map();
-  for (const png of pngs) {
-    const from = path.join(CANVAS, 'assets', png);
-    const webp = png.replace(/\.png$/, '.webp');
-    const before = (await readFile(from)).length;
-    await sharp(from).webp({ quality: 82 }).toFile(path.join(BETA, 'assets', webp));
-    await rm(path.join(BETA, 'assets', png), { force: true });
-    const after = (await readFile(path.join(BETA, 'assets', webp))).length;
-    rewrites.set(`assets/${png}`, `assets/${webp}`);
-    console.log(`  ${png}  ${kb(before)} -> ${kb(after)}`);
-  }
-
-  // 7. The artboard itself becomes beta/index.html.
-  const canvasFile = (await readdir(CANVAS)).find((f) => f.endsWith('.dc.html'));
-  if (!canvasFile) throw new Error('no *.dc.html found in ../Webpage');
-  let html = await readFile(path.join(CANVAS, canvasFile), 'utf8');
-  for (const [from, to] of rewrites) html = html.replaceAll(from, to);
-  html = await fillPartials(patchArtboard(html));
-
-  // src/_headers also sends X-Robots-Tag, but Pages and Workers static assets
-  // do not honour that file identically. The meta tag works on both, and a
-  // browser-compiled "coming soon" artboard must not rank for the brand.
-  const NOINDEX = '<meta name="robots" content="noindex, nofollow">';
-  if (!html.includes('name="robots"')) {
-    html = html.replace(/<head>/i, `<head>\n${NOINDEX}`);
-    if (!html.includes(NOINDEX)) throw new Error('could not inject noindex: no <head> in the artboard');
-  }
-  await writeFile(path.join(BETA, 'index.html'), withSiteScript(html, 'the artboard'));
-
-  // 8. Every page asks for the scripts and stylesheet built with it, by content.
+  // 4. Every page asks for the scripts and stylesheet built with it, by content.
   await versionAssets();
 
-  console.log(`\nBuilt dist/ from ${canvasFile} + src/estimate (Maps key ${key ? 'present' : 'MISSING'})`);
+  console.log(`Built dist/ (Maps key ${key ? 'present' : 'MISSING'})`);
 }
 
 main().catch((err) => {

@@ -1,7 +1,7 @@
 /* global React, __HOME__ */
 /**
- * The site header of the standalone pages: the /beta artboard's, value for
- * value — logo with its beta tag, the pages, "Get an Estimate", and a
+ * The site header of every page but the holding page, as the JustDrivers
+ * design draws it — logo with its beta tag, the pages, "Get an Estimate", and a
  * full-screen menu below 1120px — plus, on a city page, the city menu beside
  * the logo. Its styles are in shared/site.css.
  */
@@ -47,7 +47,7 @@ function CityPick({ city }) {
 }
 
 /**
- * `current` is the page shown ('about', 'contact'), underlined as on /beta;
+ * `current` is the page shown ('home', 'about', 'contact'), underlined;
  * `city`, a city page's slug, adds the city menu. "Get an Estimate" goes to
  * /estimate/, unless `onGetEstimate` handles it (the estimator itself brings
  * back its form instead of reloading).
@@ -76,9 +76,9 @@ export function SiteHeader({ current = null, city = null, onGetEstimate = null }
     <>
       <div className="rb-header__in">
         <div className={'rb-logo-group' + (city ? ' rb-has-city' : '')}>
-          <a className="rb-brand" href={HOME} aria-label="RideBuddy home">
+          <a className="rb-brand" href={HOME} aria-label="JustDrivers home">
             <img src="/logomark.svg" alt="" />
-            <span className="rb-brand__word"><span>RideBuddy</span><span className="rb-beta">beta</span></span>
+            <span className="rb-brand__word"><span>JustDrivers</span><span className="rb-beta">beta</span></span>
           </a>
           {city && <CityPick city={city} />}
         </div>

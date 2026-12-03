@@ -1,10 +1,10 @@
 /* global React */
 /**
  * Joining the waitlist away from an estimate: the "Join the Waitlist" pop-up
- * (the /beta artboard's, on every page) and the Contact page's card, which
+ * (the design's, on every page) and the Contact page's card, which
  * takes the number in place. Both save through POST /api/waitlist, after the
  * one-time code, as PRD S1's `source` hero (no trip), with the page they were
- * on kept apart (`page`: about, contact; forms.js PAGES).
+ * on kept apart (`page`: home, about, contact, a city; forms.js PAGES).
  */
 import {
   Button, CodeStep, ConsentTick, CONSENT_ERROR, Dialog, DialogHead, Done, Honeypot, MOBILE, PHONE_ERROR, PhoneField,

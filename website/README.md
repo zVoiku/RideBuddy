@@ -1,13 +1,18 @@
-# ridebuddy.co.in
+# ridebuddy.co.in — the JustDrivers website
+
+The site of **JustDrivers** (renamed from RideBuddy in December 2026; the address,
+the Worker, the database and the code's own names stay `ridebuddy`, `rb-`, `buddy`).
+Every page follows the JustDrivers Phase 1 design.
 
 | URL | What | Source |
 |---|---|---|
-| `/` | Holding page — "RideBuddy — Coming soon" | `src/index.html` |
+| `/` | Holding page — "JustDrivers — Coming soon" | `src/index.html` |
 | `/estimate/` | The fare estimator — the customer app's estimate flow, on the web | `src/estimate/` |
 | `/about/` | About — the Phase 1 design's, as a page of its own | `src/about/`, `src/shared/` |
-| `/contact/` | Contact — write to us, the waitlist card, and Apply to be a Buddy (`/contact/#apply` opens it) | `src/contact/`, `src/shared/` |
+| `/contact/` | Contact — "Get in touch.", the waitlist card, and Apply to Drive (`/contact/#apply` opens it) | `src/contact/`, `src/shared/` |
 | `/chandigarh/`, `/mohali/`, `/panchkula/`, `/zirakpur/`, `/kharar/`, `/new-chandigarh/` | The city pages: outstation trips from each city, its popular trips priced, tips for the drive, its pickups (other spellings, `/Chandigarh`, `/new_chandigarh`, are sent on) | `src/cities/`, built by `build.mjs` |
-| `/beta/` | The design-canvas artboard — Home until it moves to `/` — shared by link (`noindex`) | `../Webpage`, assembled by `build.mjs` |
+| `/beta/` | Home, until it moves to `/` — shared by link (`noindex`); every page's logo and "Home" lead here | `src/home/`, `src/shared/` |
+| `/privacy/`, `/terms/`, `/partner/terms/` | The legal pages, placeholders until Legal's text (`/buddy/terms/`, their old address for drivers, is sent on) | `src/privacy/`, `src/terms/`, `src/partner/terms/` |
 | `/api/waitlist`, `/api/feedback`, `/api/buddy` | Where the site's forms and the fare 👍/👎 save — the phone forms only after a one-time code (2Factor) | `worker/forms.js`, `worker/otp.js` → D1 |
 | `/site.js`, `/api/e` | The site's own analytics: the script on every page, and where it reports | `src/site.js`, `worker/analytics.js` → D1 |
 | `/admin` | The three lists as CSV downloads and the analytics dashboard, behind a password | `worker/admin.js`, `worker/dashboard.js` |
@@ -24,15 +29,15 @@ git-ignored `../.dev.vars` to open the local `/admin`).
 result in `frontend/app/booking/summary.tsx`.
 
 - **Header** — the main site's header, element for element: logo with its
-  "beta" tag (DS01; on `/beta/` too), Home · About · Contact, "Get an
+  "beta" tag (DS01), Home · About · Contact, "Get an
   Estimate", and the full-screen menu
-  below 1120px (`SiteHeader` in `src/shared/header.jsx`, shared with About and
-  Contact; styles in `src/shared/site.css`, CTA from the same design-system
+  below 1120px (`SiteHeader` in `src/shared/header.jsx`, shared with every
+  page; styles in `src/shared/site.css`, CTA from the same design-system
   `Button`). There is no "Estimate Fare" link — "Get an Estimate" goes to the
   same page — so nothing is underlined here; on this page "Get an Estimate"
   brings back the form, trip kept, instead of reloading. Home is `/beta/`
   through one constant, `HOME` in `build.mjs` — change it when Home moves to
-  the root. `verify.mjs` measures this header and `/beta/`'s (and both phone
+  the root. `verify.mjs` measures this header against Home's (and both phone
   menus) and fails if they drift apart.
 - **Form** — trip type (Round Trip / One Way), pickup and destination from
   Google Places, pickup date and time, return date and the stay question for
@@ -82,7 +87,7 @@ result in `frontend/app/booking/summary.tsx`.
   (`REFUSAL` in `src/estimate/maps.js`): a pickup outside the Tricity
   ("Pickups are within the Chandigarh Tricity."), a destination too far
   ("Destinations within 600 km of Chandigarh."), a trip under 40 km of road
-  one way ("RideBuddy is for outstation trips. Pick a destination 40 km or
+  one way ("JustDrivers is for outstation trips. Pick a destination 40 km or
   more away." — checked once Directions gives the distance), and no driving
   route ("No driving route found. Try a nearby place."). Maps not loading
   says "Maps are down. Try again in a few minutes."
@@ -101,16 +106,16 @@ result in `frontend/app/booking/summary.tsx`.
   one under the other: a 360px phone has room for two side by side only with
   their words wrapped.
   Past 12 hours of driving, a box with the plan in PRD 6.5's words — "This
-  trip needs more than 12 hours of driving. Your Buddy needs rest for a safe
+  trip needs more than 12 hours of driving. Your driver needs rest for a safe
   trip. The fare includes a rest stop.", or with the switch on, "Driving
-  through without a rest stop. You and your Buddy both agree before the trip."
+  through without a rest stop. You and your driver both agree before the trip."
   — and the switch, "Drive through without a rest stop — only if you and your
-  Buddy both agree", that re-prices the same route on the drive-through plan
+  driver both agree", that re-prices the same route on the drive-through plan
   as a new estimate. Then one number, "Inclusive of
   all taxes", and 👍/👎 beside it ("Does this fare work for you?"): a 👎 opens
   an optional comment (280 characters, Send); the choice stays pressed, and
   no message follows. The
-  PRD 6.5 lines follow — "Includes 12 hours of your Buddy's time from pickup."
+  PRD 6.5 lines follow — "Includes 12 hours of your driver's time from pickup."
   (no "on each of the N days"), food, the stay, and the night charge when it
   applies ("Includes a night charge. Your trip runs between 10 PM and 6 AM.");
   tolls extra, paid on the road; "Extra time is ₹1.99 a minute, added to the
@@ -124,20 +129,19 @@ result in `frontend/app/booking/summary.tsx`.
   tab), then the one-time code. Joined, it says "You're on the waitlist. One
   message when booking opens.", the trip saved (route, trip type, date) and
   **Get Another Estimate**, which goes back to the form with the trip still
-  in it (PRD S8). No "Book a Buddy" until booking opens; no deposit line, no
+  in it (PRD S8). No "Book a driver" until booking opens; no deposit line, no
   itemisation (§2.4). A vote and a signup made on the same fare land on the
   same row of the clients list (see below).
 
-**The stay question** ("Will you arrange your Buddy's overnight stay?") shows
+**The stay question** ("Will you arrange your driver's overnight stay?") shows
 only on round trips over more than one day (§5.2); a same-day round trip long
 enough for a rest stop includes its stay.
 
 **The rates.** Every rate is in `rates.json` at the repo root — Rate Table
 v1.10 §3.4, plus the deposit, the service area and the app's legacy hourly
 rate (the website has no Hourly). The backend reads it
-at startup; `build.mjs` compiles it into `/estimate/` and into `/beta/`'s
-`rate-config.js` (built from `src/estimate/artboard-rates.js`, so the
-artboard's copy of the rates is never shipped). The website's pages get it
+at startup; `build.mjs` compiles it into `/estimate/` and the city pages.
+The website's pages get it
 without the rates only the app uses — `hourly_rate`, the commission, promo
 and GST rates (`APP_ONLY` in `build.mjs`) — or the `_` notes. To change a rate: edit
 `rates.json`, run `npm test` (parity) and the backend tests, restart the
@@ -161,68 +165,90 @@ browser `Geocoder`, not the web service, so the referrer-restricted key works).
 `staticMapUrl()` exists for parity with the app but is unused, so Maps Static
 API is optional on the key.
 
-**Design.** Same tokens and components as the artboard: `_ds/` is copied to
+**Design.** The design system's tokens and components (`../Webpage/_ds`): `_ds/` is copied to
 `dist/_ds/` and `Button`, `Input`, `Chip` come from the design-system
 bundle, with plain fallbacks so a bundle hiccup degrades to unstyled inputs
 rather than a blank page.
 
-## About and Contact
+## Home, About and Contact
 
-`/about/` and `/contact/` are the Phase 1 design's pages, each a page of its
-own like the estimator. The content is plain HTML (`src/about/index.html`,
+Home (`/beta/`), `/about/` and `/contact/` are the JustDrivers Phase 1
+design's pages, each a page of its own like the estimator. The content is
+plain HTML (`src/home/index.html`, `src/about/index.html`,
 `src/contact/index.html`), so it shows before any script runs and search
 engines read it; `build.mjs` fills in the closing band and the footer, which
-both pages share (`src/shared/closer.html`, `src/shared/footer.html`), and
+every page shares (`src/shared/closer.html`, `src/shared/footer.html`), and
 adds `/site.js`. One small script, `src/shared/pages.jsx` (built to
 `/shared/pages.js`), adds what needs one: the site header, the forms and the
-pop-ups. The stylesheet the three pages share is `src/shared/site.css`.
+pop-ups. The stylesheet the pages share is `src/shared/site.css`.
+
+- **Home** (`/beta/`, until it moves to `/`; `HOME` in `build.mjs`) — the
+  hero over the mountain-road photo (WebP at 800 and 1376 px wide): "Your
+  car. Your comfort. A driver you can trust.", **Get an Estimate**
+  (`/estimate/`) and **Join the Waitlist** (the pop-up), "Know your fare
+  before you decide."; "How it works · Your car. Our driver. That's it." in
+  three steps; "Verified. Trained. Rated." beside the driver's photo; "One
+  driver. Two ways to travel." — Round trips and One-way trips, each with
+  **Estimate this trip** (`/estimate/?type=round|one`) — and "Scheduled
+  bookings — coming soon." Its styles are `site.css`'s "Home" (the hero is
+  About's, taller; the trust block is the city pages'). It is `noindex` (the
+  meta, and `src/_headers`) while the root says "Coming soon". Home used to be
+  the design canvas itself, compiled in the browser and patched on the way
+  (`artboard-patches.mjs`); since the JustDrivers design it is a page like
+  the others, and the canvas is no longer published.
 
 - **About** — "Your own car, driven for you." over the family photo (WebP at
-  800 and 1360 px wide, so a phone loads the small one); what RideBuddy is;
+  800 and 1360 px wide, so a phone loads the small one); what JustDrivers is;
   "What you can do today." — **Get Estimate** goes to `/estimate/`, **Join the
   Waitlist** opens the site's waitlist pop-up; "When booking opens." with the
   four standards (Verified, Trained, Rated, Priced upfront); and "Questions,
   answered.", eight questions with one answer open at a time (`<details>`
   sharing a name, so it works without a script).
-- **Contact** — "Write to us." and the email; the waitlist card, taking the
-  number right there ("Verify your mobile number. One message when booking
-  opens. Nothing else.", fixed `+91`, the consent tick, then the one-time
-  code); the Become a Buddy band, Hindi first ("Become a Buddy, Hindi first"
-  below), whose button opens the Buddy application pop-up. `/contact/#apply`
+- **Contact** — "Get in touch." and support@justdrivers.in; the waitlist
+  card, taking the number right there ("Verify your mobile number. One
+  message when booking opens. Nothing else.", fixed `+91`, the consent tick,
+  then the one-time code); the Become a partner band, Hindi first ("Become a
+  partner, Hindi first" below), whose button opens the partner application
+  pop-up. `/contact/#apply`
   opens that pop-up straight away — the link to share with drivers — and
   closing it leaves a plain `/contact/`.
-- **Both** end with the closing band ("Plan the trip now. Book it soon." —
-  Get an Estimate, Join the Waitlist) and the footer — Pages, Cities
-  (Chandigarh, Mohali, Panchkula: DS02; the nearby areas are in the city
-  pages' menu only), Services, More — whose "Buddy बनें" ("Become a Buddy" in
-  English) opens the application in place. Any `data-rb-waitlist` or `data-rb-apply`
+- **All of them** end with the closing band ("Plan the trip now. Book it
+  soon." — Get an Estimate, Join the Waitlist) and the footer — the logo
+  beside "JustDrivers" over "Book. Rest. Arrive.", "Your car. Your comfort.
+  A driver you can trust.", then Pages, Cities (Chandigarh, Mohali,
+  Panchkula: DS02; the nearby areas are in the city pages' menu only),
+  Services, More — whose "पार्टनर बनें" (in Hindi whatever the visitor's
+  language: the design, founder's call of 14 Nov) opens the application in
+  place — and "TendWell Solutions Private Limited · Chandigarh, India". Any `data-rb-waitlist` or `data-rb-apply`
   element opens the pop-up it names. The footer's Terms and Privacy link the
   legal pages (below); `/estimate/` ends with the same footer.
 - **Joined without a trip** (the pop-up, the Contact card): "You're on the
   waitlist. One message when booking opens." and **Get Estimate**, to
-  `/estimate/` (PRD S8). The Buddy application, once sent: "Application
+  `/estimate/` (PRD S8). The partner application, once sent: "Application
   received. One call or message when onboarding opens." (an agency's:
-  "Application received. RideBuddy will call to discuss terms and driver
+  "Application received. JustDrivers will call to discuss terms and driver
   onboarding."); after Done, it starts empty.
-- **The legal pages** — `/privacy/`, `/terms/` and `/buddy/terms/`
-  (`src/privacy`, `src/terms`, `src/buddy/terms`) are placeholders until
-  Legal's text: the title, slots for the version and effective date, and a
-  line pointing to support@ridebuddy.co.in. Each consent line links the
+- **The legal pages** — `/privacy/`, `/terms/` and `/partner/terms/`
+  (`src/privacy`, `src/terms`, `src/partner/terms`; the Partner Terms of Use
+  were the Buddy Terms of Use at `/buddy/terms/`, which the Worker sends on
+  with a 301) are placeholders until Legal's text: the title, slots for the
+  version and effective date, and a line pointing to support@justdrivers.in. Each consent line links the
   first two in a new tab, as do the cookie notice and the fare disclaimer.
   They're `noindex` and left out of `sitemap.xml` until the real text is in;
   then drop the `noindex` meta and add them to the sitemap.
 - **Old links** — `/beta/#about`, `/beta/#contact` and `/beta/#apply` go on
-  to `/about/`, `/contact/` and `/contact/#apply` before anything else loads.
+  to `/about/`, `/contact/` and `/contact/#apply` before anything else loads
+  (a line of script in Home's head); `/beta/#how-it-works` opens Home.
 
 The forms are the ones the site already had, now shared React components:
-the pop-up and the Contact card in `src/shared/waitlist.jsx`, the Buddy
+the pop-up and the Contact card in `src/shared/waitlist.jsx`, the partner
 application in `src/shared/apply.jsx`, and the phone-form parts and the code
 step every phone form goes through in `src/shared/ui.jsx` (the estimator's
 waitlist uses them too).
 
 ## City pages
 
-Six landing pages, one per place the Buddies start from (DS03): the cities
+Six landing pages, one per place the drivers start from (DS03): the cities
 `/chandigarh/`, `/mohali/` and `/panchkula/`, and the nearby areas
 `/zirakpur/`, `/kharar/` and `/new-chandigarh/`. One layout, as the Phase 1
 design draws it (`src/cities/page.mjs`, styles in `site.css`'s "City pages"),
@@ -241,13 +267,13 @@ another:
 - **Pickups**: the localities (names, not links), the acting-driver line, and
   links to the nearby areas;
 - **Plan the drive**: four tips, each linked to the same trip;
-- the **Become a Buddy** band, Hindi first, with the offer line ("No joining
+- the **Become a partner** band, Hindi first, with the offer line ("No joining
   fee. Allowances paid in full to you. Insurance from your first trip.");
   then the closing band and the footer.
 
-Each page has its own title ("Driver for your own car in Mohali · RideBuddy"),
+Each page has its own title ("Driver for your own car in Mohali · JustDrivers"),
 description (its lead line), canonical address and place in `sitemap.xml`.
-The photos are the Home hero and the Buddy portrait, until each city's shot
+The photos are the Home hero and the driver's portrait, until each city's shot
 is approved (WebP, two widths each). Other spellings of an address —
 `/Chandigarh`, `/MOHALI/`, `/new_chandigarh`, `/NewChandigarh` — are sent to
 the page for good (301, query kept) by the Worker (`cityFromPath` in
@@ -262,7 +288,7 @@ metres, seconds and the places the words were taken as — to
 about 4 h 30 min" (to the nearest 5 km and 15 minutes), each tip's opening
 ("About 5 h 45 min via …"; the Amritsar day trip's "Start back by" is 6 PM
 less the drive), and each "From" fare, priced by the estimator's own engine
-for that trip at 9 AM with the Buddy's stay included: ₹1,499 for a same-day
+for that trip at 9 AM with the driver's stay included: ₹1,499 for a same-day
 round trip, ₹3,497 for two days, ₹5,495 for three, and a one-way Delhi trip
 by its distance. The build fails if a trip would price as more days than its
 card says. To refresh the numbers (new trips, a new pickup point, or before
@@ -280,18 +306,23 @@ Garibdass" — "Mullanpur, New Chandigarh" finds the cricket stadium). To add a
 city: its entry in `src/cities/list.mjs` and `cities.mjs`, a measurement,
 `/<slug>/` in `src/_headers` (no-cache) and `src/sitemap.xml`.
 
-## Become a Buddy, Hindi first
+## Become a partner, Hindi first
 
-Everything a driver reads is in Hindi first, with English a tap away (DS04,
-W08/B01, B02/B03): the Become a Buddy band on Contact and on every city page,
-the application pop-up, and the footer's link. The copy is the Phase 1
-design's (`src/shared/buddy.mjs`, `BUDDY_COPY`); its Hindi is a draft until a
+Drivers who apply are **partners** (they were Buddies before the rename; the
+code, the endpoint `/api/buddy`, the `buddies` table and the `buddy_*`
+events keep that name). Everything a driver reads is in Hindi first, with
+English a tap away (DS04, W08/B01, B02/B03): the Become a partner band on
+Contact and on every city page, and the application pop-up; the footer's
+link, "पार्टनर बनें", is in Hindi whatever the language. The copy is the
+JustDrivers Phase 1 design's (`src/shared/buddy.mjs`, `BUDDY_COPY`); its
+Hindi is a draft until a
 native speaker reviews it and Legal approves the Hindi consent (CL-03) and
 the band's offer line (CL-05). A few Hindi lines the design didn't have — the
 Worker's limits and failures (wait before a new code, too many codes, a save
 or connection failing) — are drafted there in the same voice for that review.
 
-- **हिंदी | English**, on the band and in the pop-up, switches all of them at
+- **हि | EN** (named हिंदी and English for screen readers; 32px pills, each a
+  44px target to tap), on the band and in the pop-up, switches all of them at
   once; the choice is kept in this browser (`localStorage`, `rb_buddy_lang`),
   so the next page opens in it. Hindi text uses the brand fonts for Latin and
   the phone's own Devanagari font (Noto Sans Devanagari on Android), with no
@@ -299,8 +330,8 @@ or connection failing) — are drafted there in the same voice for that review.
   (`bandHtml`), and the pages' scripts switch any `[data-rb-t]` text to the
   chosen language.
 - **The application**: the language switch, "Prefer WhatsApp? Apply in a chat
-  instead." (once there is a number), Individual Buddy or Driver agency, the
-  fields, and the consent box, unticked and required: "RideBuddy can contact
+  instead." (once there is a number), Individual driver or Driver agency, the
+  fields, and the consent box, unticked and required: "JustDrivers can contact
   me by phone, SMS or WhatsApp about my application. I agree to the Privacy
   Policy and Terms of Use." (an agency's adds email), both linked, opening in
   a new tab. **Get OTP** stays greyed until every field is right — a full
@@ -314,13 +345,14 @@ or connection failing) — are drafted there in the same voice for that review.
   Application** (**Verify & Submit Agency Application**), and the
   confirmation for that kind of applicant. The Worker applies the same rules.
 - **Saved with it**: the consent (Yes), the version of the wording the
-  applicant read (`CONSENT_VERSION`, `draft-2026-10-10 (pending CL-03)`), and
-  the language (Hindi or English), in the buddies and agencies downloads.
+  applicant read (`CONSENT_VERSION`: `draft-2026-12-03 (pending CL-03)` since
+  the wording says JustDrivers; `draft-2026-10-10` said RideBuddy), and the
+  language (Hindi or English), in the drivers and agencies downloads.
 - **Apply on WhatsApp** — on the bands and in the pop-up — is built but
   hidden: it appears once `WHATSAPP_NUMBER` in `src/shared/buddy.mjs` has the
   number (country code and number, digits only: `91XXXXXXXXXX`), opening a
-  chat with "नमस्ते RideBuddy, मुझे Buddy (ड्राइवर) बनने के लिए आवेदन करना
-  है।" (or the English) ready to send.
+  chat with "नमस्ते JustDrivers, मुझे पार्टनर (ड्राइवर) बनने के लिए आवेदन
+  करना है।" (or the English) ready to send.
 
 ## Forms, the lists and `/admin`
 
@@ -332,12 +364,12 @@ that carries a phone number confirms it with a one-time code first (below).
 
 | Form | Where | Endpoint | D1 table |
 |---|---|---|---|
-| Join the Waitlist pop-up | `/beta/`'s hero, About's "What you can do today.", a city page's hero, and the closing band on every page | `POST /api/waitlist` (`source: hero`, `page: home \| about \| contact \| chandigarh …`, the page it was opened on) | `waitlist` |
+| Join the Waitlist pop-up | Home's hero (`/beta/`), About's "What you can do today.", a city page's hero, and the closing band on every page | `POST /api/waitlist` (`source: hero`, `page: home \| about \| contact \| chandigarh …`, the page it was opened on) | `waitlist` |
 | Join the waitlist | the `/contact/` card | `POST /api/waitlist` (`source: hero`, `page: contact`) | `waitlist` |
 | Join the waitlist | under an `/estimate/` result | `POST /api/waitlist` (`source: estimate`, the trip and its `estimate_id`) | `waitlist` |
 | 👍/👎 on a fare, and a 👎's comment | an `/estimate/` result | `POST /api/feedback` (`estimate_id`, `vote: up \| down`, optional `comment`, the trip) | `waitlist` |
-| Apply to be a Buddy — Individual Buddy | the Become a Buddy band (Contact, the city pages), the footer's "Buddy बनें", or a `/contact/#apply` link | `POST /api/buddy` (`type: individual`, `consent`, `consent_version`, `language`) | `buddies` |
-| Apply to be a Buddy — Driver agency | the same form, "Driver agency" chosen | `POST /api/buddy` (`type: agency`, the same three) | `agencies` |
+| Apply to Drive — Individual driver | the Become a partner band (Contact, the city pages), the footer's "पार्टनर बनें", or a `/contact/#apply` link | `POST /api/buddy` (`type: individual`, `consent`, `consent_version`, `language`) | `buddies` |
+| Apply to Drive — Driver agency | the same form, "Driver agency" chosen | `POST /api/buddy` (`type: agency`, the same three) | `agencies` |
 
 - **Phone numbers** (`normalizePhone` in `worker/lib.js`): Indian mobiles only.
   Every form shows a fixed `+91` beside a 10-digit field; whatever is typed or
@@ -357,10 +389,10 @@ that carries a phone number confirms it with a one-time code first (below).
   linked, opening in a new tab) and can't be sent without it; the row's
   Consent column says Yes. A page cached
   from before the tick sends no `consent` at all: that signup is kept with
-  Consent blank. The Buddy form has a tick of its own (W08/B01, "Become a
-  Buddy, Hindi first"), saved with its wording's version and the language;
+  Consent blank. The partner form has a tick of its own (W08/B01, "Become a
+  partner, Hindi first"), saved with its wording's version and the language;
   an application from a page cached before it is kept with the three blank.
-- **Buddy applications.** Individual: full name (3 characters or more),
+- **Partner applications.** Individual driver: full name (3 characters or more),
   mobile, driving licence number (6 or more), city or base (2 or more) — all
   required, free text. Agency: agency name (2 or more), contact person (3 or
   more), mobile and city or base (required); drivers you can supply (1–5,
@@ -417,9 +449,9 @@ each list's count and a **Download CSV** button:
 
 | File | Columns |
 |---|---|
-| `ridebuddy-clients-YYYY-MM-DD.csv` | ID, Submitted (IST), Phone, Source (`estimate` or `hero`), Page, Trip, Fare (₹), 👍/👎, Comment, Consent, Phone verified, Repeat, *attribution* |
-| `ridebuddy-buddies-YYYY-MM-DD.csv` | ID, Submitted (IST), Name, Phone, Licence, City or base, Phone verified, Consent, Consent version, Language, Repeat, *attribution* |
-| `ridebuddy-agencies-YYYY-MM-DD.csv` | ID, Submitted (IST), Agency name, Contact person, Phone, City or base, Drivers, Work email, GSTIN, Phone verified, Consent, Consent version, Language, Repeat, *attribution* |
+| `justdrivers-clients-YYYY-MM-DD.csv` | ID, Submitted (IST), Phone, Source (`estimate` or `hero`), Page, Trip, Fare (₹), 👍/👎, Comment, Consent, Phone verified, Repeat, *attribution* |
+| `justdrivers-drivers-YYYY-MM-DD.csv` (from `/admin/buddies.csv`) | ID, Submitted (IST), Name, Phone, Licence, City or base, Phone verified, Consent, Consent version, Language, Repeat, *attribution* |
+| `justdrivers-agencies-YYYY-MM-DD.csv` | ID, Submitted (IST), Agency name, Contact person, Phone, City or base, Drivers, Work email, GSTIN, Phone verified, Consent, Consent version, Language, Repeat, *attribution* |
 
 *Attribution* is the same nine columns on every list: Visitor ID, UTM source,
 UTM medium, UTM campaign, UTM term, UTM content, Referrer, Landing page and
@@ -468,11 +500,14 @@ https://2factor.in/API/V1/{key}/SMS/{10-digit number}/{code}[/{template}]`.
 3. **The message.** Every SMS to an Indian number must match a template
    approved on TRAI's DLT system. Without `TWOFACTOR_TEMPLATE`, 2Factor sends
    the code in its own default, pre-approved OTP template and sender ID, which
-   works at once but doesn't say RideBuddy. For a RideBuddy message: register
-   RideBuddy Private Limited on a DLT portal (Jio, Airtel, Vi or BSNL) as a
-   Principal Entity, with a 6-letter sender ID (e.g. `RIDEBD`) and a
-   service-implicit template such as
-   `Your RideBuddy code is {#var#}. It expires in 5 minutes. Do not share it with anyone.`;
+   works at once but doesn't say JustDrivers. For a JustDrivers message:
+   register TendWell Solutions Private Limited (the company behind
+   JustDrivers) on a DLT portal (Jio, Airtel, Vi or BSNL) as a Principal
+   Entity, with a 6-letter sender ID (e.g. `JSTDRV`) and a service-implicit
+   template such as
+   `Your JustDrivers code is {#var#}. It expires in 5 minutes. Do not share it with anyone.`;
+   a template already approved in RideBuddy's name keeps working, but says
+   RideBuddy until it is replaced;
    add the sender ID and template, with their DLT IDs, in 2Factor's dashboard;
    then add a Cloudflare variable `TWOFACTOR_TEMPLATE` with the template's name
    there. Codes last 5 minutes here, so the template should say 5 minutes or
@@ -517,7 +552,7 @@ wording is a placeholder until Product supplies CL-01 (`NOTICE` in
 | Event | When | Details kept |
 |---|---|---|
 | `page_view` | every page (the path, with a `#hash` such as `/contact/#apply`) | the page; on arrival, the referring site and any `utm_*` |
-| `click` | any link or button | its own label, the page, the part of the page (header, footer, the artboard's section, the estimate form…), a link's target page |
+| `click` | any link or button | its own label, the page, the part of the page (header, footer, the page's section, the estimate form…), a link's target page |
 | named events | the pages' existing `dataLayer` pushes | e.g. `estimate_completed` with trip type, pickup area and city, destination city, distance, fare, days ahead, weekday, hour |
 | `perf` | when a page is left | largest-paint time, load time, connection type |
 | `js_error` | a script error | the message (first 120 characters) |
@@ -592,11 +627,11 @@ for the day at 30,000 beacons, well inside D1's free 100,000 rows written a
 day, so a spike or a flood can never leave the forms unable to save.
 
 **The dashboard** (`/admin?days=1|7|30|90`): headline numbers against the
-previous period (signups, Buddy and agency applications counted from the lists
+previous period (signups, driver and agency applications counted from the lists
 themselves), the 👍/👎 on fares (the latest vote on each fare, and how many
 came with a comment),
 visitors per day (hover a day; a table twin below), the estimator step by step
-(opened → started → saw a fare → joined the waitlist) and Buddy recruitment
+(opened → started → saw a fare → joined the waitlist) and partner recruitment
 (opened → sent) in people, where visitors came from and who signed up from
 where, pages, campaign links, devices, cities, what people price (destinations,
 pickup areas, trip types, how far ahead, fares, travel day, pickup time,
@@ -604,7 +639,7 @@ refused places), clicks, problems (mistyped numbers per form, failed saves,
 map and route failures, script errors) and page speed (by page and
 connection). Below: the campaign-link maker, "Don't count this browser", and
 `/admin/daily.csv` — one row a day since the first visit (visitors, page
-views, fares shown, waitlist signups, Buddy applications, agency applications)
+views, fares shown, waitlist signups, driver applications, agency applications)
 — and `/admin/events.csv?days=N` (W10): every event stored on the last N
 days, today included (1 to 31; 7 when not given, the dashboard's period up to
 31 from its button), one row each, oldest first: the time (IST), the event,
@@ -638,79 +673,29 @@ an estimator whose map cannot load. Locally it warns and builds without it.
 The app's key cannot be reused here: mobile apps send no referrer, so that key
 has no referrer restriction. Keep the two separate.
 
-## `../Webpage` is the source of truth for the artboard
+## The design, and `../Webpage`
 
-The artboard is authored in Claude Design and committed to `Webpage/`. **Never
-edit the copy under `dist/`** — it is regenerated on every build. Re-export the
-canvas into `Webpage/` and rebuild.
+Every page follows the JustDrivers Phase 1 design (a Claude Design project,
+"JustDrivers Website Phase 1"). The site doesn't publish the design canvas:
+each page is built from the design with the site's own HTML, `site.css` and
+scripts, its words copied over exactly, so a change to the design means a
+change to the page here. Never edit anything under `dist/`: it is rebuilt
+every time.
 
-`build.mjs` fixes up the artboard on the way through:
+`../Webpage` supplies what the pages take from the design as files: the
+design system (`_ds/`, tokens and the component bundle, copied to
+`dist/_ds/`) and the photos (`assets/*.png`, re-encoded to WebP at the sizes
+each page needs). The logo is `src/logomark.svg` (the design's
+`justdrivers-logomark.svg`, mark v1.2: one file for light and dark
+backgrounds), from which the build makes the PNG icons. `Webpage/` also
+still holds the first canvas draft, `RideBuddy Website.dc.html`, which
+nothing builds any more.
 
-1. **`RideBuddy Website.dc.html` → `beta/index.html`.** The filename has a space
-   in it; `/beta/` needs an index.
-2. **Runtime CDN dependency removed.** `support.js` fetches React, ReactDOM and
-   `@babel/standalone` from `unpkg.com` on load — the page renders *blank* if
-   unpkg is unreachable. They are vendored from `node_modules` and the URLs
-   rewritten to relative paths.
-3. **Images re-encoded to WebP.** The three hero PNGs are 4.85 MB; at quality 82
-   they are 374 KB with no visible difference.
-4. **`noindex` injected** — a browser-compiled "coming soon" artboard must not
-   rank for the brand.
-5. **Every "Estimate" CTA navigates to `/estimate/`** — nav link, hero button,
-   the Round/One-way cards, the closing band. The artboard's own estimator is
-   superseded; there is one estimator, not two.
-6. **About, Contact and the Buddy form are pages of their own** (`/about/`,
-   `/contact/`, `/contact/#apply` — see "About and Contact"). The header and
-   footer link there; old `/beta/#about`, `#contact` and `#apply` links go on
-   there from a line at the top of the page, before anything loads; and the
-   artboard's own About and Contact pages and its Buddy pop-up are cut, so
-   there is one of each. Home is plain `/beta/`.
-7. **Booking isn't open yet.** The home hero's "Book a Buddy · Coming soon"
-   becomes the design's "Join the Waitlist", which opens a pop-up: the `+91`
-   field and the tick, then the design's code step (`codeStep()` in the
-   patches), saving to `/api/waitlist` only after the code ("You're on the
-   waitlist. One message when booking opens.", with Get Estimate). Home ends with the design's closing
-   band, "Plan the trip now. Book it soon." — "Get an Estimate" and "Join the
-   Waitlist". The header and phone menu have no "Estimate Fare" link, since
-   "Get an Estimate" goes to the same page (the footer keeps its links).
-   Escape closes the pop-up.
-8. **No How It Works page.** The page goes, with its FAQ, Home's "See the full
-   journey" link and its links in the header, phone menu and footer; an old
-   `/beta/#how-it-works` link opens Home. Home keeps its short three-step
-   section ("How it works · Your car. Our Buddy. That's it.").
-9. **Buddies are "verified".** "Police-verified" becomes "verified" on Home,
-   and the old About standards list the script still carries says
-   "Verification before the first trip."
-10. **Analytics.** The pop-up reports mistyped numbers, failed saves and codes
-   that didn't go through. `/site.js` is added to the page like every other.
-11. **Go-live clean-up (QA audit v2.3).** The hero line reads "Verified,
-   trained Buddies for outstation trips from the Chandigarh Tricity, in your
-   own car." (L01); the page is `lang="en-IN"` with a title, description,
-   sharing card and icons (P01, P02); the hero and trust photos are plain
-   `<img>`s, so `image-slot.js` no longer ships (P05); and the dead code goes —
-   the artboard's own estimator page with its WhatsApp field, the WhatsApp and
-   Book a Buddy handlers, the How It Works journey data with its deposit copy,
-   the mock trip card and the FAQ map (P07). The pop-up's number message is
-   "Enter a valid mobile number.", shown when the field is left too (S04).
-12. **QA audit v2.4.** The pop-up saves as PRD 10.2's `source: hero` with
-   `page: home` and reports PRD 10.2's events (`otp_sent`, `otp_verified`,
-   `otp_failed`, `signup_completed`, `phone_invalid`, `save_failed`); its
-   consent line links the Privacy Policy and Terms of Use in a new tab (S03);
-   joined, it offers Get Estimate (S06); a resend says "Sending a new code…"
-   (N11); the footer's Terms and Privacy link the legal pages (W09); and the
-   artboard's dead Buddy and Contact handlers — `mailto:` drafts and a TODO —
-   are cut (P07). Its rate config carries no app-only rate.
-13. **Website changes v2.** The beta tag beside the wordmark, as the Phase 1
-   design sets it (DS01); the footer's Cities column — Chandigarh, Mohali,
-   Panchkula — and "Buddy बनें" (or "Become a Buddy", in the language this
-   browser chose) in the More column (DS02). Home's own Become a Buddy band
-   stays as it is.
-
-5–13 are text patches listed in `artboard-patches.mjs` (a `cut` patch removes
-everything between two markers). Each must match the
-artboard an exact number of times (once, unless it says otherwise). A canvas
-re-export that changes one of those spots fails the build here, loudly,
-instead of shipping a half-patched page.
+Until the JustDrivers redesign (December 2026), Home was that canvas itself:
+compiled in the browser on `/beta/`, with `artboard-patches.mjs` sending its
+links to the real pages, its waitlist through the Worker and cutting its dead
+code. Both went when Home became a page like the others (git history has
+them).
 
 ## Tests
 
@@ -782,34 +767,37 @@ then joining the waitlist under the same estimate (one row with the vote,
 the confirmation with the trip and Get Another Estimate, and PRD 10.2's
 events with their properties: `signup_completed`, `otp_*`,
 `estimate_completed`, `estimator_opened`, `estimate_started`), the
-`/contact/` waitlist card, About's Join the Waitlist pop-up, the `/beta` hero's,
-an individual Buddy application from an old `/beta/#apply` link and a driver
+`/contact/` waitlist card, About's Join the Waitlist pop-up, Home's hero's,
+an individual driver's application from an old `/beta/#apply` link and a driver
 agency's from Contact's own button, each refused once (a short number, no
 tick, a short GSTIN), then confirmed with the one-time code the stand-in
 2Factor received (a wrong code refused, "Change number", the resend
 countdown, focus on the code field) and read back from the admin download,
 Phone verified, with its source (`estimate` or `hero`) and the page each
 signup came from; the consent lines' links to the legal pages, Get Estimate
-on the confirmations without a trip, and the Buddy form empty when opened
+on the confirmations without a trip, and the partner form empty when opened
 again. About's sections, its
 FAQ (the first answer open, one at a time) and its links to `/estimate/`;
-Contact's email; old `/beta/#about`, `#contact` and `#apply` links landing
-on the new pages; `/beta`'s header and footer pointing there and its HTML
-carrying no About or Contact of its own; no How It Works (an old link opens
-Home), "verified" not "police-verified" anywhere, the closing band, the
-footer's Buddy link, the CTA redirect, and both new pages fitting a
-390px phone. Last of all, a server without the 2Factor key: the pop-up says
+Contact's "Get in touch." and support@justdrivers.in; old `/beta/#about`,
+`#contact` and `#apply` links landing on their pages; Home (`/beta/`): the
+JustDrivers design's words (never "Buddy" or "police"), its links to
+`/estimate/` and the two trip types, its header and footer (the logo, "Book.
+Rest. Arrive.", TendWell Solutions Private Limited, "पार्टनर बनें") and an
+HTML page of its own — no design canvas, image slots or in-browser
+compiling, `noindex`; no How It Works (an old link opens Home), the closing
+band, the CTA redirect, and the pages fitting a 390px phone. Last of all, a server without the 2Factor key: the pop-up says
 the code couldn't be sent, confirms nothing, and nothing is saved. The
 headers of `/estimate/`, `/about/` and `/contact/` are each measured against
-`/beta/`'s at 1280px and 390px — every part's box, font and colour, and the
+Home's (`/beta/`) at 1280px and 390px — every part's box, font and colour, and the
 open phone menu — and must match except for the page underlined. Last, `/admin` must count the run
 exactly (one visitor, every fare shown, signups and both kinds of
 application, the 👎, the funnels, destinations, mistyped numbers per form,
 clicks, the wrong code under Problems, the 40 km refusal), its chart must
 show a day on hover, every beacon must carry the run's one visitor_id and
 one session, and the stored events must hold no phone number, one-time code,
-name, licence, agency detail, comment or address. Then the legal pages
-(served, `noindex`, out of the sitemap), the site's code without the
+name, licence, agency detail, comment or address; it says JustDrivers, and
+never Buddy. Then the legal pages (served, `noindex`, out of the sitemap,
+support@justdrivers.in) and `/buddy/terms/` sent on to `/partner/terms/`, the site's code without the
 app-only rates, the cookie notice's Privacy Policy link, and M7: a visit
 from `/?utm_source=test&utm_campaign=qa` that signs up under an estimate
 keeps that first touch on its row.
@@ -824,16 +812,16 @@ footer's Cities column; a 360px phone (no sideways scrolling, the wordmark
 making room for the 44px menu). Then a card's link into the estimator: One
 Way, Sector 17 → Delhi looked up and chosen, no date yet; priced at 9 AM it
 must show the card's "From" fare, re-priced by the backend too, under the
-route-only heading (DS05). The Buddy application runs in both languages:
-Hindi first, English with one tap (the band and the remembered choice
-following), no errors and Get OTP greyed on an empty form, the consent line
+route-only heading (DS05). The partner application runs in both languages:
+Hindi first (हि, named हिंदी), English with one tap (the band and the
+remembered choice following, the footer's "पार्टनर बनें" staying Hindi), no errors and Get OTP greyed on an empty form, the consent line
 and its links, Get OTP turning on only with every field right and the box
 ticked, the six boxes (typed digits, a code pasted on them, Backspace, SMS
 autofill), Verify & Submit Application, then an agency in Hindi (a short GSTIN
 flagged in Hindi, its consent, Verify & Submit Agency Application, its own
 confirmation), each saved with the consent, its version and the language.
-The beta tag on `/beta/` is measured with the rest of its header against the
-standalone pages', and the stored events must show the language switches,
+The beta tag on Home is measured with the rest of its header against the
+other pages', and the stored events must show the language switches,
 both applications with their languages, the city switch, and the estimator
 opened from a city page.
 
@@ -882,14 +870,13 @@ database, so test submissions from a preview land in the real lists.
 Validate config changes locally with `npx wrangler deploy --dry-run`.
 
 **Caching** (`src/_headers`). The pages — `/`, `/estimate/`, `/about/`,
-`/contact/`, `/privacy/`, `/terms/`, `/buddy/terms/`, `/beta/` — are sent `no-cache`: a browser checks each with
+`/contact/`, `/privacy/`, `/terms/`, `/partner/terms/`, `/beta/` and the city pages — are sent `no-cache`: a browser checks each with
 Cloudflare on every visit (a quick 304 when nothing changed), so a deploy
 shows at once. The scripts and stylesheet `build.mjs` makes
 (`/estimate/app.js`, `/shared/pages.js`, `/shared/site.css`, `/site.js`) are
 asked for by content, `?v=<hash>`, and kept a year; a build that changes one
 gives it a new address. So a page always arrives with the files built with it,
-never an old page with a new script. Pictures and the artboard's own files
-keep a 5-minute cache. A new page needs its own `no-cache` line in `_headers`;
+never an old page with a new script. Pictures keep a 5-minute cache. A new page needs its own `no-cache` line in `_headers`;
 the build versions its scripts by itself.
 
 **Search engines.** `/`, `/estimate/`, `/about/` and `/contact/` are listed in
@@ -944,20 +931,18 @@ allow `ridebuddy.co.in/*`.
   summed, D1 doing the adding up) and analytics cap their own writes, but a
   very busy site is better served by Workers Paid ($5/month): 30 s CPU, 1,000
   D1 calls a request, 50M rows written a month.
-- The artboard's own estimator (unreachable since every Estimate link goes to
-  `/estimate/`) still has its unwired waitlist; it is dead code, left as is.
 - **The legal pages are placeholders.** `/privacy/`, `/terms/` and
-  `/buddy/terms/` exist, and every consent line, the disclaimer, the cookie
+  `/partner/terms/` exist, and every consent line, the disclaimer, the cookie
   notice and the footer link them, but each says its text is to come. Put
   Legal's text, version and effective date in `src/privacy/index.html`,
-  `src/terms/index.html` and `src/buddy/terms/index.html`, then drop their
+  `src/terms/index.html` and `src/partner/terms/index.html`, then drop their
   `noindex` and add them to `src/sitemap.xml`.
 - **No Hourly on the website.** The app still offers it, priced by the
   backend at the legacy ₹249/h, outside Rate Table v1.10
   (`uncovered_by_rate_table`).
 - **One-time codes cost money, and the forms depend on them.** Without the
   2Factor key, or with no SMS credit left, no phone form can save. The SMS
-  says RideBuddy only once the DLT template is approved and named (see
+  says JustDrivers only once a DLT template in that name is approved and named (see
   "Setting up the one-time codes"). A
   visitor who confirms a number gets no lasting "remembered" state: joining
   again from another form asks for a new code.
@@ -965,8 +950,16 @@ allow `ridebuddy.co.in/*`.
   switch (§1C, Phase 1); a booking is always the rest stop, since the
   drive-through needs both Terms of Use to allow it first (compliance item 4).
   The app shows the warning and the rest-stop fare only.
-- **`/beta/` is not server-rendered** — the artboard is compiled in the browser
-  by Babel. Fine for a link-shared preview; hence `noindex`.
+- **Home is at `/beta/`, not `/`**, while the root says "Coming soon": it is
+  `noindex` until it moves (`HOME` in `build.mjs`, the page's robots meta,
+  `src/_headers` and `src/robots.txt`). Its first step still says "A specific
+  fare in seconds — right here on this page.", as the design does, though the
+  estimator is a page of its own.
+- **The name changed, the address didn't.** The site says JustDrivers and
+  support@justdrivers.in, but lives at ridebuddy.co.in; moving to
+  justdrivers.in means adding that domain to the Worker in Cloudflare, to the
+  Maps key's allowed websites, and changing the canonical and sharing
+  addresses (and `VERIFY_HOST` in the tests).
 - The map uses the classic `google.maps.Marker`; moving to Advanced Markers
   needs a Map ID from the Cloud console.
 - Routing uses `google.maps.DirectionsService`, the browser twin of the
