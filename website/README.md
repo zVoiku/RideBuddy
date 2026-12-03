@@ -908,17 +908,18 @@ dashboard and at the registrar, not in `wrangler.jsonc` (which has no
 
 1. **The zone** — `justdrivers.in` is a Cloudflare site (Free plan), its
    nameservers at the registrar (GoDaddy) set to the two Cloudflare gives it.
-2. **Custom domains** — Workers & Pages → ridebuddy → Settings → Domains &
-   Routes → **Add** → Custom domain: `justdrivers.in` and
-   `www.justdrivers.in`. Adding one creates its DNS record and certificate; it
-   fails if the name already has an A, AAAA or CNAME record, so delete that
-   record (DNS → Records) first — never the MX or TXT records email needs. Use
-   a custom domain, not a route: a route only runs the Worker for a name that
-   already has a DNS record, and creates none.
-3. **www → root** — the `justdrivers.in` zone → Rules → Redirect Rules,
-   template "Redirect from WWW to root": `http.host eq "www.justdrivers.in"`
-   → `concat("https://justdrivers.in", http.request.uri.path)`, 301, query
-   string kept.
+2. **The custom domain** — Workers & Pages → ridebuddy → **Domains** → **Add
+   Domain**: `justdrivers.in`. Adding it creates its DNS record and
+   certificate; it fails if the name already has an A, AAAA or CNAME record,
+   so delete that record (DNS → Records) first — never the MX or TXT records
+   email needs. Use a custom domain, not a route: a route only runs the Worker
+   for a name that already has a DNS record, and creates none.
+3. **www → root** — `www.justdrivers.in` only redirects, so it isn't on the
+   Worker: a proxied DNS record `AAAA www 100::` (Cloudflare's placeholder for
+   a name that only redirects) and the zone's Redirect Rule, template
+   "Redirect from WWW to root" (`https://www.*` → `https://${1}`, 301, query
+   string kept). SSL/TLS → Edge Certificates → **Always Use HTTPS** is on, so
+   `http://` addresses reach that rule too.
 4. **The old address** — `ridebuddy.co.in` and `www.ridebuddy.co.in` stay
    custom domains of the Worker (so their DNS records and certificates stay),
    and the `ridebuddy.co.in` zone's Redirect Rule sends both to
