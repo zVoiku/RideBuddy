@@ -979,7 +979,7 @@ async function main() {
         beta: await cityPage.locator('header .rb-beta').count(),
       };
       const wantHead = {
-        title: cityTitle(c.slug), h1: copy.h1, canonical: `https://ridebuddy.co.in/${c.slug}/`, crumbs: `Home › ${copy.name}`, home: '/beta/',
+        title: cityTitle(c.slug), h1: copy.h1, canonical: `https://justdrivers.in/${c.slug}/`, crumbs: `Home › ${copy.name}`, home: '/beta/',
         chips: copy.localities.join(','), nearby: copy.nearby.map((n) => `/${n}/`).join(','), city: c.slug, band: HI.bandTitle,
         terms: '/terms/', estimate: `/estimate/?city=${c.slug}`, beta: 1,
       };
@@ -1192,9 +1192,9 @@ async function main() {
       const html = await (await fetch(`${dev.base}${url}`)).text();
       const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
       const desc = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
-      check(html.includes('<html lang="en-IN">') && !!title && !!desc && html.includes(`<link rel="canonical" href="https://ridebuddy.co.in${url}">`)
-        && html.includes('content="https://ridebuddy.co.in/shared/img/og.jpg"') && html.includes('apple-touch-icon'),
-        `${url}: lang en-IN, "${title}", a description, canonical https://ridebuddy.co.in${url}, sharing image and icons`);
+      check(html.includes('<html lang="en-IN">') && !!title && !!desc && html.includes(`<link rel="canonical" href="https://justdrivers.in${url}">`)
+        && html.includes('content="https://justdrivers.in/shared/img/og.jpg"') && !html.includes('ridebuddy.co.in') && html.includes('apple-touch-icon'),
+        `${url}: lang en-IN, "${title}", a description, canonical https://justdrivers.in${url}, sharing image and icons, nothing on ridebuddy.co.in`);
       heads.push(title, desc);
     }
     check(new Set(heads).size === heads.length, 'titles and descriptions differ page to page');
@@ -1203,7 +1203,9 @@ async function main() {
     }
     // The legal pages (W09): placeholders until Legal's text, out of search results and the sitemap meanwhile.
     const sitemap = await (await fetch(`${dev.base}/sitemap.xml`)).text();
-    check(CITIES.every((c) => sitemap.includes(`<loc>https://ridebuddy.co.in/${c.slug}/</loc>`)), 'DS03: the six city pages are in the sitemap');
+    check(CITIES.every((c) => sitemap.includes(`<loc>https://justdrivers.in/${c.slug}/</loc>`)) && !sitemap.includes('ridebuddy.co.in')
+      && (await (await fetch(`${dev.base}/robots.txt`)).text()).includes('Sitemap: https://justdrivers.in/sitemap.xml'),
+      'DS03: the six city pages are in the sitemap, every address on justdrivers.in, and robots.txt names it');
     for (const [url, h1] of [['/privacy/', 'Privacy Policy'], ['/terms/', 'Terms of Use'], ['/partner/terms/', 'Partner Terms of Use']]) {
       const res = await fetch(`${dev.base}${url}`);
       const html = await res.text();

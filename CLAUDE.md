@@ -29,7 +29,7 @@ RideBuddy-partner/     Driver app — self-contained Expo project, own package.j
   app/                 login, otp, (tabs)/*, trip/[id], nav/[id]
   src/                 api client, theme tokens, TripMap (native) + TripMap.web
   README.md            Lifecycle, privacy rules, and on-device run instructions
-website/               the JustDrivers site at ridebuddy.co.in on Cloudflare Workers (see website/README.md)
+website/               the JustDrivers site at justdrivers.in (ridebuddy.co.in redirects there), on Cloudflare Workers (see website/README.md)
   build.mjs            builds dist/: holding page, Home (/beta/), /estimate/, /about/, /contact/, the city pages, the legal pages
   src/home, src/about, src/contact  static pages from the JustDrivers design; src/shared/ holds what they and
                        /estimate/ share (header, waitlist pop-up, partner form, code step, site.css, footer)

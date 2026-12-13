@@ -1,5 +1,6 @@
 /**
- * ridebuddy.co.in — the Worker behind the static site.
+ * justdrivers.in — the Worker behind the static site (ridebuddy.co.in, the
+ * address before the rename, is redirected there by a Cloudflare Redirect Rule).
  *
  * Cloudflare serves website/dist first; only requests no file matches reach
  * this code:

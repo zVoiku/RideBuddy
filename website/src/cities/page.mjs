@@ -70,7 +70,7 @@ export function cityPage(slug, { routes, tips }) {
   const city = CITY_PAGES[slug];
   const name = esc(city.name);
   const label = (part) => `${name} — ${part}`;
-  const url = `https://ridebuddy.co.in/${slug}/`;
+  const url = `https://justdrivers.in/${slug}/`;
   const nearby = city.nearby.map((s) => `<a href="/${s}/">${esc(CITY_PAGES[s].name)}</a>`).join('\n          ');
   return `<!doctype html>
 <html lang="en-IN">
