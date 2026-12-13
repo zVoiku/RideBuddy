@@ -1,5 +1,4 @@
 User-agent: *
-Disallow: /beta/
 Allow: /
 
 Sitemap: https://justdrivers.in/sitemap.xml

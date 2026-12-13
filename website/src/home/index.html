@@ -5,15 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JustDrivers — Your car. Your comfort. A driver you can trust.</title>
 <meta name="description" content="Verified, trained drivers for outstation trips from the Chandigarh Tricity, in your own car. See your fare and join the waitlist.">
-<!-- Home lives at /beta/ while the root says "Coming soon": kept out of search results until it moves there (src/_headers says so too). -->
-<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#F5F0E8">
+<link rel="canonical" href="https://justdrivers.in/">
 <!-- partial:head -->
 <meta property="og:title" content="JustDrivers — Your car. Your comfort. A driver you can trust.">
 <meta property="og:description" content="Verified, trained drivers for outstation trips from the Chandigarh Tricity, in your own car.">
-<meta property="og:url" content="https://justdrivers.in/beta/">
-<!-- Links into the old artboard's pages go on to theirs: /beta/#about, #contact and #apply (the application, shared to recruit drivers). -->
-<script>(function () { var to = { '#about': '/about/', '#contact': '/contact/', '#apply': '/contact/#apply' }[location.hash]; if (to) location.replace(to); else if (location.hash === '#how-it-works') history.replaceState(null, '', location.pathname + location.search); })();</script>
+<meta property="og:url" content="https://justdrivers.in/">
+<!-- Old links into Home's parts, from when it was at /beta/ (the Worker sends that address here, and the browser brings the #part along), go on to their pages, a campaign's tags with them: #about, #contact and #apply (the application, shared to recruit drivers). -->
+<script>(function () { var to = { '#about': ['/about/', ''], '#contact': ['/contact/', ''], '#apply': ['/contact/', '#apply'] }[location.hash]; if (to) location.replace(to[0] + location.search + to[1]); else if (location.hash === '#how-it-works') history.replaceState(null, '', location.pathname + location.search); })();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" href="/shared/img/home-hero-1376.webp" imagesrcset="/shared/img/home-hero-800.webp 800w, /shared/img/home-hero-1376.webp 1376w" imagesizes="100vw">

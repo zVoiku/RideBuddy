@@ -29,7 +29,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, '..', 'src', 'cities', 'routes.json');
 // As in test/verify.mjs: the Google key allows the production addresses, so the
 // site is served on the real hostname, resolved to this machine inside Chromium.
-const HOST = process.env.VERIFY_HOST || 'www.ridebuddy.co.in';
+const HOST = process.env.VERIFY_HOST || 'www.justdrivers.in';
 const PORT = Number(process.env.VERIFY_PORT || 80);
 const ORIGIN = `http://${HOST}${PORT === 80 ? '' : `:${PORT}`}`;
 /** A date two weeks ahead, in IST, as the date fields take it; and n days after it. */

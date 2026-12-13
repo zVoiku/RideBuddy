@@ -1,6 +1,5 @@
 /**
- * justdrivers.in — the Worker behind the static site (ridebuddy.co.in, the
- * address before the rename, is redirected there by a Cloudflare Redirect Rule).
+ * justdrivers.in — the Worker behind the static site.
  *
  * Cloudflare serves website/dist first; only requests no file matches reach
  * this code:
@@ -14,6 +13,9 @@
  *   GET  /admin …        lists, analytics, downloads, behind a password  admin.js
  *   GET  /Chandigarh …   a city page's address spelt another way: 301 to its page
  *                        (/chandigarh/; src/cities/list.mjs)
+ *   GET  /beta/          Home's address before it moved to /: 301 there (MOVED)
+ *   GET  /buddy          the link for drivers: 301 to the partner application,
+ *                        /contact/#apply (MOVED)
  *   GET  /buddy/terms/   the driver terms' address before the rename to
  *                        JustDrivers: 301 to /partner/terms/ (MOVED)
  *
@@ -28,8 +30,8 @@ import { json, plain } from './http.js';
 
 const SAVE_FAILED = 'We couldn’t save that just now. Please try again.';
 
-/** Pages that moved, by their old path (no trailing slash, lower case): where they live now. */
-const MOVED = { '/buddy/terms': '/partner/terms/' };
+/** Pages that moved, by their old path (no trailing slash, lower case): where they live now, and the #part of the page to open. */
+const MOVED = { '/beta': ['/'], '/buddy': ['/contact/', '#apply'], '/buddy/terms': ['/partner/terms/'] };
 
 export default {
   async fetch(request, env, ctx) {
@@ -49,7 +51,10 @@ export default {
     const reading = request.method === 'GET' || request.method === 'HEAD';
     // A page that moved: to its new address, for good, the query along.
     const moved = reading && MOVED[path.toLowerCase()];
-    if (moved) return new Response(null, { status: 301, headers: { Location: `${moved}${url.search}`, 'Cache-Control': 'public, max-age=3600' } });
+    if (moved) {
+      const [to, part = ''] = moved;
+      return new Response(null, { status: 301, headers: { Location: `${to}${url.search}${part}`, 'Cache-Control': 'public, max-age=3600' } });
+    }
     // /Chandigarh, /new_chandigarh, /NewChandigarh/ …: the city page, for good. The query (a campaign's tags) goes along.
     const city = reading && cityFromPath(url.pathname);
     if (city && url.pathname !== `/${city}/`) {

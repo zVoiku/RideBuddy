@@ -219,13 +219,14 @@ export const DAY_SQL = [
      CASE WHEN n IN ${SIGNUPS} THEN p END AS page, COUNT(*) AS c
    FROM ev WHERE n IN (${DETAIL_EVENTS}) GROUP BY 1, 2, 3, 4, 5, 6, 7, 8`,
   // 6 · one row per visitor: device and city (first beacon), where they came from
-  //     (first arrival from outside the site), and how far they got
+  //     (first arrival from outside the site, or with a campaign's tags: an old
+  //     /beta/#apply link goes through Home to its page), and how far they got
   `${EV},
    firsts AS (SELECT vid, device, city FROM (
      SELECT vid, device, city, ROW_NUMBER() OVER (PARTITION BY vid ORDER BY id) AS rn FROM beacons WHERE day = ?1) WHERE rn = 1),
    lands AS (SELECT vid, r, u FROM (
      SELECT vid, r, u, ROW_NUMBER() OVER (PARTITION BY vid ORDER BY bid, k) AS rn
-     FROM ev WHERE n IN ${VIEWS} AND f = 1 AND COALESCE(r, '') <> '(internal)') WHERE rn = 1),
+     FROM ev WHERE n IN ${VIEWS} AND f = 1 AND (COALESCE(r, '') <> '(internal)' OR u IS NOT NULL)) WHERE rn = 1),
    flags AS (SELECT vid,
        MAX(n IN ${VIEWS} AND p LIKE '/estimate/%') AS opened, MAX(n = 'estimate_started') AS started,
        MAX(n = 'estimate_completed') AS fare, MAX(n IN ${SIGNUPS} AND json_extract(d, '$.source') = 'estimate') AS joined_here,

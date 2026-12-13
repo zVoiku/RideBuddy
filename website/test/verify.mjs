@@ -1,6 +1,6 @@
 /**
  * End-to-end check of the site: /estimate/ against the real Google Maps APIs,
- * and the forms on /estimate/, /about/, /contact/ and /beta/ through the Worker into D1.
+ * and the forms on Home, /estimate/, /about/ and /contact/ through the Worker into D1.
  *
  * Serves dist/ and the Worker with `wrangler dev` (throwaway local D1), drives
  * the pages headless, re-prices every estimate with the backend's
@@ -32,7 +32,7 @@ const SHOTS = process.env.SHOTS || path.join(HERE, '..', '..', '..', 'tmp-shots'
 // only allows the production referrers, so the default there is the real
 // hostname on port 80, resolved to 127.0.0.1 inside Chromium (below). On a
 // machine whose key allows localhost, VERIFY_HOST=localhost VERIFY_PORT=8098.
-const HOST = process.env.VERIFY_HOST || 'www.ridebuddy.co.in';
+const HOST = process.env.VERIFY_HOST || 'www.justdrivers.in';
 const PORT = Number(process.env.VERIFY_PORT || 80);
 const ORIGIN = `http://${HOST}${PORT === 80 ? '' : `:${PORT}`}`;
 const PY = path.join(ROOT, 'backend', '.venv', 'bin', 'python');
@@ -51,7 +51,7 @@ const CODE_WRONG = 'That code doesn’t match. Try again.';
 const COMMENT = 'Too high for one way, we usually pay 1,200 a day.';
 /** The result's condition lines (Rate Table v1.10 §2.4), as shown. */
 const conds = (page) => page.locator('.rb-conds li').allTextContents().then((l) => l.map((t) => t.trim()));
-const TOLLS = 'Tolls are extra, paid by you on the road.';
+const ON_THE_ROAD = 'Fuel, tolls and parking are paid by you on the road.';
 const EXTRA_TIME = 'Extra time is ₹1.99 a minute, added to the final fare.';
 const NIGHT = 'Includes a night charge. Your trip runs between 10 PM and 6 AM.';
 const REST_STOP = 'This trip needs more than 12 hours of driving. Your driver needs rest for a safe trip. The fare includes a rest stop.';
@@ -125,8 +125,8 @@ async function download(dev, list) {
 }
 
 /**
- * The header's parts, measured the same way on /beta/ (the artboard) and the
- * standalone pages: box, and the styles that make it look the way it does.
+ * The header's parts, measured the same way on Home and the standalone
+ * pages: box, and the styles that make it look the way it does.
  */
 function headerGeometry() {
   const box = (el) => { const b = el.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(Math.round).join(','); };
@@ -239,7 +239,7 @@ async function main() {
   // scripts and stylesheet built with it by content, kept a year (src/_headers,
   // build.mjs versionAssets): a cached page can't meet a newer script.
   const served = async (p) => { const r = await fetch(`${dev.base}${p}`); return { cache: r.headers.get('cache-control'), body: Buffer.from(await r.arrayBuffer()) }; };
-  for (const page of ['/', '/estimate/', '/about/', '/contact/', '/beta/', ...CITIES.map((c) => `/${c.slug}/`)]) {
+  for (const page of ['/', '/estimate/', '/about/', '/contact/', ...CITIES.map((c) => `/${c.slug}/`)]) {
     const { cache, body } = await served(page);
     const refs = [...body.toString().matchAll(/(?:src|href)="(\/(?:estimate\/app\.js|shared\/pages\.js|shared\/site\.css|site\.js))(\?v=[0-9a-f]{12})?"/g)];
     const wrong = [];
@@ -328,6 +328,8 @@ async function main() {
     check(await page.inputValue('#rb-departure-date') === '' && await page.inputValue('#rb-return-date') === '',
       'M1 (W06): the departure and return dates start empty — no pre-fill (PRD D2)');
     check(await page.locator('footer.rb-footer').count() === 1, 'H03: the estimator wears the shared footer');
+    const estH1 = (await page.locator('h1').textContent()).trim();
+    check(estH1 === 'Your fare, before you go.', `PD2: the estimator's heading ("${estH1}")`);
     check(await page.getByRole('button', { name: 'Hourly' }).count() === 0 && !(await page.$('#rb-hours')), 'no Hourly on the website: Round Trip and One Way only');
     const hourlyLink = await ctx.newPage();
     await hourlyLink.goto(`${ORIGIN}/estimate/?type=hourly`, { waitUntil: 'networkidle' });
@@ -407,8 +409,10 @@ async function main() {
     await page.screenshot({ path: path.join(SHOTS, 'estimate-tiles-360.png'), fullPage: true });
     await page.setViewportSize({ width: 1280, height: 1000 });
     check(narrow.alike && narrow.oneLine && narrow.stacked, `…and on a 360px phone, one under the other, each on one line (${JSON.stringify(narrow)})`);
+    const footerPartner = await page.locator('footer [data-rb-apply]').textContent();
+    check(footerPartner === BUDDY_COPY.hi.footerLink, `N04: the footer still says "${footerPartner}" with a fare on the page`);
     const oneConds = await conds(page);
-    check(JSON.stringify(oneConds) === JSON.stringify(["Includes 12 hours of your driver's time from pickup.", "Includes your driver's food.", TOLLS, EXTRA_TIME]),
+    check(JSON.stringify(oneConds) === JSON.stringify(["Includes 12 hours of your driver's time from pickup.", "Includes your driver's food.", ON_THE_ROAD, EXTRA_TIME]),
       `one way, 9 AM: the §2.4 lines (${oneConds.join(' | ')})`);
     check((await page.locator('.rb-disclaimer').textContent()).trim() === DISCLAIMER, 'the disclaimer under the fare');
 
@@ -504,6 +508,8 @@ async function main() {
     g = await gate();
     check(g.off && g.hint === 'The return date is before the departure date.', `a return before the departure disables Get Estimate ("${g.hint}")`);
     await page.fill('#rb-return-date', ret);
+    const stayHint = (await page.locator('.rb-stay__hint').textContent()).trim();
+    check(stayHint === 'Many hotels give your driver a room at no cost.', `C7: the stay question's hint, as the city pages and the FAQ word it ("${stayHint}")`);
     await setTime(page, '09:00');
     const round = await estimateAndCompare(page, 'round trip 3 days');
     check(round.result.trip_days === 3 && round.result.stay_included === true, 'round trip bills 3 days with the stay included');
@@ -653,7 +659,7 @@ async function main() {
     const contact = await ctx.newPage();
     contact.on('pageerror', (e) => errors.push('PAGEERROR /contact ' + String(e).slice(0, 200)));
     contact.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
-    // An old link redirects before /beta/ loads; the waits below are for the page it lands on.
+    // An old link redirects twice, /beta/ to Home and Home to the page, before anything loads; the waits below are for the page it lands on.
     await contact.goto(`${ORIGIN}/beta/#contact`, { waitUntil: 'commit' });
     await contact.waitForURL('**/contact/', { timeout: 15000 }).catch(() => {});
     const contactShown = await contact.waitForSelector('#rb-contact-phone', { timeout: 30000 }).then(() => true).catch(() => false);
@@ -738,20 +744,20 @@ async function main() {
     check(new URL(about.url()).pathname === '/contact/', 'Back returns to the Contact page');
     await about.close();
 
-    // /beta is Home (src/home, the JustDrivers design): plain /beta/, and old links into the old artboard's pages go on to theirs.
+    // Home (src/home, the JustDrivers design) is the root (W12); /beta/, its address before, and old links into its parts go on to where they live now.
     const beta = await ctx.newPage();
-    beta.on('pageerror', (e) => errors.push('PAGEERROR /beta ' + String(e).slice(0, 200)));
+    beta.on('pageerror', (e) => errors.push('PAGEERROR Home ' + String(e).slice(0, 200)));
     beta.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
     await beta.goto(`${ORIGIN}/beta/#about`, { waitUntil: 'commit' });
     await beta.waitForURL('**/about/', { timeout: 15000 }).catch(() => {});
     check(new URL(beta.url()).pathname === '/about/', `an old /beta/#about link opens /about/ (${new URL(beta.url()).pathname})`);
     await beta.goto(`${ORIGIN}/beta/`, { waitUntil: 'networkidle' });
-    check(!!(await beta.waitForSelector('.rb-hero--home h1', { timeout: 30000 }).catch(() => null)), 'Home is plain /beta/');
+    check(!!(await beta.waitForSelector('.rb-hero--home h1', { timeout: 30000 }).catch(() => null)) && beta.url() === `${ORIGIN}/`, `W12: Home is the root, and /beta/ lands on it (${beta.url()})`);
     await beta.waitForSelector('header nav', { timeout: 30000 }).catch(() => {});
     await beta.evaluate(() => document.fonts.ready);
     await beta.screenshot({ path: path.join(SHOTS, 'home.png'), fullPage: true });
     const betaHrefs = await beta.$$eval('header nav a', (as) => as.map((a) => `${a.textContent.trim()}=${a.getAttribute('href')}`).join(' '));
-    check(betaHrefs === 'Home=/beta/ About=/about/ Contact=/contact/', `/beta's header leads to the pages of their own (${betaHrefs})`);
+    check(betaHrefs === 'Home=/ About=/about/ Contact=/contact/', `Home's header leads to the pages of their own (${betaHrefs})`);
     const PARTNER = BUDDY_COPY.hi.footerLink;
     const footHrefs = await beta.$$eval('footer a', (as) => Object.fromEntries(as.map((a) => [a.textContent.trim(), a.getAttribute('href')])));
     check(footHrefs.About === '/about/' && footHrefs.Contact === '/contact/' && footHrefs[PARTNER] === '/contact/#apply' && footHrefs.Terms === '/terms/' && footHrefs.Privacy === '/privacy/',
@@ -760,12 +766,12 @@ async function main() {
     const colAt = ['PAGES', 'CITIES', 'SERVICES', 'MORE'].map((t) => betaFoot.toUpperCase().indexOf(t));
     check(colAt.every((at, i) => at >= 0 && (i === 0 || at > colAt[i - 1])) && footHrefs.Chandigarh === '/chandigarh/' && footHrefs.Mohali === '/mohali/' && footHrefs.Panchkula === '/panchkula/'
       && !footHrefs.Zirakpur && !footHrefs.Kharar && !footHrefs['New Chandigarh'],
-      `DS02 on /beta: Pages, Cities, Services, More; the Cities column holds Chandigarh, Mohali and Panchkula only (${betaFoot.slice(0, 160)})`);
+      `DS02 on Home: Pages, Cities, Services, More; the Cities column holds Chandigarh, Mohali and Panchkula only (${betaFoot.slice(0, 160)})`);
     check(betaFoot.includes('JustDrivers') && betaFoot.includes('BOOK. REST. ARRIVE.') && betaFoot.includes('Your car. Your comfort. A driver you can trust.')
-      && betaFoot.includes('TendWell Solutions Private Limited · Chandigarh, India') && await beta.locator('footer img[src="/logomark.svg"]').count() === 1,
-      `the footer, as the JustDrivers design has it: the logo, the wordmark over "Book. Rest. Arrive.", the line, and TendWell Solutions Private Limited (${betaFoot.slice(0, 90)} … ${betaFoot.slice(-60)})`);
+      && !/TendWell|Private Limited|LLP|©|@/.test(betaFoot) && betaFoot.trim().endsWith('Privacy') && await beta.locator('footer img[src="/logomark.svg"]').count() === 1,
+      `the footer, as the JustDrivers design has it: the logo, the wordmark over "Book. Rest. Arrive." and the line; PD1: no bottom line (${betaFoot.slice(0, 90)} … ${betaFoot.slice(-60)})`);
     check(await beta.locator('header').getByText('beta', { exact: true }).count() === 1 && await beta.locator('header .rb-brand__word').innerText() !== ''
-      && (await beta.locator('header .rb-brand').getAttribute('aria-label')) === 'JustDrivers home', 'DS01 on /beta: JustDrivers, with the beta tag beside it');
+      && (await beta.locator('header .rb-brand').getAttribute('aria-label')) === 'JustDrivers home', 'DS01 on Home: JustDrivers, with the beta tag beside it');
     const homeText = await beta.evaluate(() => document.body.innerText);
     const HOME_COPY = ['Your car. Your comfort. A driver you can trust.', 'Verified, trained drivers for outstation trips from the Chandigarh Tricity, in your own car.',
       'Know your fare before you decide.', 'HOW IT WORKS', "Your car. Our driver. That's it.", 'Estimate your trip.', 'Meet your driver.',
@@ -781,10 +787,10 @@ async function main() {
     const linkTexts = await beta.$$eval('header a, footer a, a', (as) => as.map((a) => a.textContent.trim()));
     check(!linkTexts.some((t) => /how it works|full journey/i.test(t)) && !homeText.includes('Questions, answered.'),
       'no How It Works page: no link to it in the header, footer or Home, and no FAQ on Home');
-    const shipped = await (await fetch(`${dev.base}/beta/`)).text();
+    const shipped = await (await fetch(`${dev.base}/`)).text();
     check(shipped.includes('<html lang="en-IN">') && /<title>JustDrivers — [^<]+<\/title>/.test(shipped) && shipped.includes('og:image')
-      && shipped.includes('<meta name="robots" content="noindex, nofollow">') && !/<image-slot|image-slot\.js|support\.js|text\/x-dc|RideBuddy|ridebuddy-logomark/.test(shipped),
-      '/beta: lang, title, sharing card, out of search results; a page of its own: no design canvas, image slots or in-browser compiling, and no RideBuddy');
+      && shipped.includes('<meta property="og:url" content="https://justdrivers.in/">') && !/noindex|Coming soon\.|\/beta\/?"/.test(shipped) && !/<image-slot|image-slot\.js|support\.js|text\/x-dc|RideBuddy|ridebuddy-logomark/.test(shipped),
+      'Home: lang, title, sharing card; N07: open to search engines, no link to /beta/; a page of its own: no design canvas, image slots or in-browser compiling, and no RideBuddy');
     const howTab = await ctx.newPage();
     await howTab.goto(`${ORIGIN}/beta/#how-it-works`, { waitUntil: 'networkidle' });
     check(!!(await howTab.waitForSelector('.rb-hero--home h1', { timeout: 30000 }).catch(() => null)) && new URL(howTab.url()).hash === '',
@@ -802,7 +808,7 @@ async function main() {
     const wlErrs = await wl.locator('[role="alert"]').allTextContents();
     check(wlErrs.join(' | ') === `${PHONE_ERROR} | ${CONSENT_ERROR}`, `pop-up: a short number, and no tick, are refused (${wlErrs.join(' | ')})`);
     const betaConsent = await wl.locator('label:has(#rb-wl-consent) a').evaluateAll((as) => as.map((a) => `${a.textContent}=${a.getAttribute('href')} ${a.target}`));
-    check(betaConsent.join(', ') === 'Privacy Policy=/privacy/ _blank, Terms of Use=/terms/ _blank', `S03 on /beta: the pop-up's consent links the legal pages (${betaConsent.join(', ')})`);
+    check(betaConsent.join(', ') === 'Privacy Policy=/privacy/ _blank, Terms of Use=/terms/ _blank', `S03 on Home: the pop-up's consent links the legal pages (${betaConsent.join(', ')})`);
     await beta.fill('#rb-wl-phone', '98111 00012');
     await wl.locator('label:has(#rb-wl-consent) input').click();
     await wl.getByRole('button', { name: 'Join the Waitlist' }).click();
@@ -818,7 +824,7 @@ async function main() {
     await enterCode(beta, wl, '#rb-wl-code', '+919811100002');
     check(await wl.getByText(WAITLIST_JOINED).waitFor({ timeout: 10000 }).then(() => true).catch(() => false), 'pop-up: joined with the code');
     await beta.screenshot({ path: path.join(SHOTS, 'beta-waitlist-joined.png') });
-    check(await wl.getByRole('link', { name: 'Get Estimate' }).getAttribute('href') === '/estimate/', 'S06 on /beta: the confirmation offers Get Estimate → /estimate/');
+    check(await wl.getByRole('link', { name: 'Get Estimate' }).getAttribute('href') === '/estimate/', 'S06 on Home: the confirmation offers Get Estimate → /estimate/');
     const hRow = (await download(dev, 'clients')).at(-1) || [];
     check(hRow[2] === '+919811100002' && hRow[3] === 'hero' && hRow[4] === 'Home page' && hRow[9] === 'Yes' && hRow[10] === 'Yes',
       `pop-up: row saved as hero with the page it was joined from and the verified phone (${[hRow[2], hRow[3], hRow[4], hRow[9], hRow[10]].join(', ')})`);
@@ -827,15 +833,23 @@ async function main() {
 
     // Every Estimate CTA still leads to /estimate/.
     await beta.getByRole('button', { name: 'Get an Estimate' }).first().click();
-    await beta.waitForURL('**/estimate/', { timeout: 15000 }).then(() => check(true, '/beta "Get an Estimate" navigates to /estimate/')).catch(() => check(false, '/beta "Get an Estimate" navigates to /estimate/'));
+    await beta.waitForURL('**/estimate/', { timeout: 15000 }).then(() => check(true, 'Home: "Get an Estimate" navigates to /estimate/')).catch(() => check(false, 'Home: "Get an Estimate" navigates to /estimate/'));
+
+    // /buddy, the short link for drivers (W12), opens the partner application, a campaign's tags kept.
+    const buddyTab = await ctx.newPage();
+    await buddyTab.goto(`${ORIGIN}/buddy?utm_medium=card`, { waitUntil: 'networkidle' });
+    check(await buddyTab.waitForSelector('#apply-name', { timeout: 30000 }).then(() => true).catch(() => false)
+      && buddyTab.url().replace(ORIGIN, '') === '/contact/?utm_medium=card#apply', `W12: /buddy opens the partner application (${buddyTab.url().replace(ORIGIN, '')})`);
+    await buddyTab.goto('about:blank');
+    await buddyTab.close();
 
     // Apply to Drive (W08/B01, B02/B03, DS04), from an old /beta/#apply link: /contact/#apply opens the form, in Hindi first.
     const HI = BUDDY_COPY.hi;
     const EN = BUDDY_COPY.en;
-    await beta.goto(`${ORIGIN}/beta/#apply`, { waitUntil: 'commit' });
-    await beta.waitForURL('**/contact/#apply', { timeout: 15000 }).catch(() => {});
-    check(await beta.waitForSelector('#apply-name', { timeout: 30000 }).then(() => true).catch(() => false) && new URL(beta.url()).pathname === '/contact/',
-      `an old /beta/#apply link opens the partner application on /contact/ (${new URL(beta.url()).pathname}${new URL(beta.url()).hash})`);
+    await beta.goto(`${ORIGIN}/beta/?utm_medium=group#apply`, { waitUntil: 'commit' });
+    await beta.waitForURL('**/contact/**', { timeout: 15000 }).catch(() => {});
+    check(await beta.waitForSelector('#apply-name', { timeout: 30000 }).then(() => true).catch(() => false) && beta.url().replace(ORIGIN, '') === '/contact/?utm_medium=group#apply',
+      `an old /beta/#apply link opens the partner application on /contact/, a campaign's tags kept (${beta.url().replace(ORIGIN, '')})`);
     const applyDialog = beta.getByRole('dialog');
     const dialogTitle = async () => (await applyDialog.locator('h2').textContent()).trim();
     const langPressed = () => applyDialog.locator('[aria-label="भाषा / Language"] [aria-pressed="true"]').textContent();
@@ -852,8 +866,19 @@ async function main() {
       `…English with one tap; the band follows, the footer's "${HI.footerLink}" stays in Hindi (the design), and the choice is remembered ("${await dialogTitle()}")`);
     const modalText = await applyDialog.textContent();
     check(!/email app/i.test(modalText) && modalText.includes(EN.subInd) && (await applyDialog.locator('.rb-help').textContent()) === EN.verifyNote
-      && await applyDialog.locator('a[data-rb-wa]').count() === 0,
-      'the form: the design\'s lines, "Verify your number to submit the application." under Get OTP, and no WhatsApp until there is a number');
+      && modalText.includes(`${EN.waFormLead} ${EN.waFormCta}`),
+      'the form: the design\'s lines, "Verify your number to submit the application." under Get OTP, and the WhatsApp way to apply');
+    // DS04: "Apply on WhatsApp", in the form and on the band, opens a chat with the partner line, the message ready in the language chosen.
+    const chat = (T) => `https://wa.me/919056245656?text=${encodeURIComponent(T.wa)}`;
+    const waForm = applyDialog.locator('a[data-rb-wa="apply_form"]');
+    const waBand = beta.locator('.rb-buddyband a[data-rb-wa="contact_band"]');
+    check(await waForm.getAttribute('href') === chat(EN) && await waBand.getAttribute('href') === chat(EN) && await waForm.getAttribute('target') === '_blank'
+      && (await waBand.textContent()).trim() === EN.waBtn && await waBand.getAttribute('aria-label') === EN.waAria,
+      `DS04: Apply on WhatsApp, in the form and on the band, to +91 90562 45656 ("${decodeURIComponent(new URL(await waForm.getAttribute('href')).search.slice(6))}")`);
+    await ctx.route('https://wa.me/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>WhatsApp</title>' }));
+    const [waTab] = await Promise.all([beta.waitForEvent('popup', { timeout: 10000 }), waForm.click()]);
+    check(waTab.url().startsWith('https://wa.me/919056245656?') && await applyDialog.count() === 1, 'DS04: …in a tab of its own, the form still open behind it');
+    await waTab.close();
     const getOtp = applyDialog.getByRole('button', { name: EN.getOtp });
     check(await getOtp.isDisabled() && await applyDialog.locator('.rb-error-msg').count() === 0, 'B01: an empty form shows no errors, and Get OTP stays greyed');
     const consentLine = (await applyDialog.locator('label:has(#apply-consent)').textContent()).replace(/\s+/g, ' ').trim();
@@ -876,19 +901,29 @@ async function main() {
     await beta.screenshot({ path: path.join(SHOTS, 'contact-apply-filled.png') });
     await getOtp.click();
     check(!!(await beta.waitForSelector('#apply-code', { timeout: 10000 }).catch(() => null)) && await applyDialog.getByText('Code sent to +91 XXXXX XX324.').count() === 1
-      && await applyDialog.locator('.rb-otp__box').count() === 6 && await applyDialog.getByRole('button', { name: EN.verifyInd }).isDisabled(),
-      `B02: a code goes to the number; six boxes, and ${EN.verifyInd} greyed until they are full`);
-    // The boxes: digits fill them from the left; a code pasted or filled in from the SMS lands whole.
-    const boxes = () => applyDialog.locator('.rb-otp__box').allTextContents();
+      && await applyDialog.locator('#apply-code.rb-code').count() === 1 && await applyDialog.locator('[class*="rb-otp"]').count() === 0 && await applyDialog.locator('label[for="apply-code"]').textContent() === EN.codeLabel
+      && await applyDialog.getByRole('button', { name: EN.verifyInd }).isDisabled(),
+      `N05: a code goes to the number; one code box, as on the waitlist ("${EN.codeLabel}"), and ${EN.verifyInd} greyed until it is full`);
+    // The box: digits as typed; a code pasted or filled in from the SMS lands whole.
+    const inBox = () => beta.inputValue('#apply-code');
     await beta.locator('#apply-code').pressSequentially('12');
-    const typed = (await boxes()).join('');
+    const typed = await inBox();
     // Text arriving all at once at the caret, as a paste or the keyboard's SMS suggestion delivers it — here on the two digits typed.
     await beta.keyboard.insertText('Your JustDrivers code is 482 913');
-    const pasted = (await boxes()).join('');
+    const pasted = await inBox();
+    // …and with the caret before, or between, the digits typed.
+    const pastedAt = async (digits, caret) => {
+      await beta.locator('#apply-code').fill(digits);
+      await beta.locator('#apply-code').evaluate((el, at) => el.setSelectionRange(at, at), caret);
+      await beta.keyboard.insertText('482913');
+      return inBox();
+    };
+    const before = await pastedAt('48', 0);
+    const between = await pastedAt('111111', 3);
     await beta.locator('#apply-code').press('Backspace');
-    const backspaced = (await boxes()).join('');
-    check(typed === '12' && pasted === '482913' && backspaced === '48291' && await beta.getAttribute('#apply-code', 'autocomplete') === 'one-time-code',
-      `B02: typed digits fill the boxes in turn (${typed}), a code pasted on them lands whole, in their place (${pasted}), Backspace takes the last off (${backspaced}); SMS autofill on`);
+    const backspaced = await inBox();
+    check(typed === '12' && pasted === '482913' && before === '482913' && between === '482913' && backspaced === '48291' && await beta.getAttribute('#apply-code', 'autocomplete') === 'one-time-code',
+      `N05: typed digits go in as they come (${typed}), a code pasted on them lands whole, in their place (${pasted}), wherever the caret was (${before}, ${between}), Backspace takes the last off (${backspaced}); SMS autofill on`);
     await beta.screenshot({ path: path.join(SHOTS, 'contact-apply-code.png') });
     await beta.locator('#apply-code').fill('');
     await enterCode(beta, applyDialog, '#apply-code', '+919870871324', true, EN.verifyInd);
@@ -927,8 +962,10 @@ async function main() {
     check(agConsent === `${HI.consentAg} ${HI.agreeA} ${HI.privacy} ${HI.and} ${HI.terms}${HI.agreeB}`, `the agency's consent, in Hindi ("${agConsent}")`);
     await beta.fill('#apply-gstin', '03ABCDE1234F1Z5');
     await applyDialog.getByRole('button', { name: HI.getOtp }).click();
-    check(!!(await beta.waitForSelector('#apply-code', { timeout: 10000 }).catch(() => null)) && await applyDialog.getByText(HI.codeSent('233')).count() === 1,
-      `agency application: a code goes to the number ("${HI.codeSent('233')}")`);
+    check(!!(await beta.waitForSelector('#apply-code', { timeout: 10000 }).catch(() => null)) && await applyDialog.getByText(HI.codeSent('233')).count() === 1
+      && await applyDialog.locator('label[for="apply-code"]').textContent() === HI.codeLabel,
+      `agency application: a code goes to the number ("${HI.codeSent('233')}"), the code box named in Hindi ("${HI.codeLabel}")`);
+    await beta.screenshot({ path: path.join(SHOTS, 'contact-agency-code.png') });
     await enterCode(beta, applyDialog, '#apply-code', '+919811122233', false, HI.verifyAg);
     check(await applyDialog.getByText(HI.sentAg).waitFor({ timeout: 10000 }).then(() => true).catch(() => false), `B03: the agency's own confirmation ("${HI.sentAg}")`);
     await beta.screenshot({ path: path.join(SHOTS, 'contact-agency-sent.png') });
@@ -977,14 +1014,15 @@ async function main() {
         terms: await cityPage.getAttribute('.rb-farenote a', 'href'),
         estimate: await cityPage.getAttribute('.rb-cityhero__ctas a', 'href'),
         beta: await cityPage.locator('header .rb-beta').count(),
+        whatsapp: await cityPage.getAttribute('.rb-buddyband a[data-rb-wa="city_buddy_band"]', 'href'),
       };
       const wantHead = {
-        title: cityTitle(c.slug), h1: copy.h1, canonical: `https://justdrivers.in/${c.slug}/`, crumbs: `Home › ${copy.name}`, home: '/beta/',
+        title: cityTitle(c.slug), h1: copy.h1, canonical: `https://justdrivers.in/${c.slug}/`, crumbs: `Home › ${copy.name}`, home: '/',
         chips: copy.localities.join(','), nearby: copy.nearby.map((n) => `/${n}/`).join(','), city: c.slug, band: HI.bandTitle,
-        terms: '/terms/', estimate: `/estimate/?city=${c.slug}`, beta: 1,
+        terms: '/terms/', estimate: `/estimate/?city=${c.slug}`, beta: 1, whatsapp: chat(HI),
       };
       const off = Object.keys(wantHead).filter((k) => head[k] !== wantHead[k]);
-      check(!off.length, `${c.name}: "${head.title}", its own h1, canonical, breadcrumb, pickups, nearby areas, its name in the city menu, the beta tag, the partner band in Hindi${off.length ? ` — differs in ${off.map((k) => `${k}: ${JSON.stringify(head[k])} vs ${JSON.stringify(wantHead[k])}`).join('; ')}` : ''}`);
+      check(!off.length, `${c.name}: "${head.title}", its own h1, canonical, breadcrumb, pickups, nearby areas, its name in the city menu, the beta tag, the partner band in Hindi with its WhatsApp button${off.length ? ` — differs in ${off.map((k) => `${k}: ${JSON.stringify(head[k])} vs ${JSON.stringify(wantHead[k])}`).join('; ')}` : ''}`);
       if (c.slug === 'chandigarh') await cityPage.screenshot({ path: path.join(SHOTS, 'city-chandigarh.png'), fullPage: true });
     }
     // Each page's text is its own: no city's page reads like another's (not doorway pages).
@@ -1050,12 +1088,12 @@ async function main() {
     await cityPage.close();
 
     // The standalone pages wear the main site's header: same parts in the same
-    // places as /beta/'s, at desktop and phone widths, open menu included; only
+    // places as Home's, at desktop and phone widths, open menu included; only
     // the current page differs.
     const STANDALONE = ['/estimate/', '/about/', '/contact/'];
     for (const width of [1280, 390]) {
       const pages = {};
-      for (const url of ['/beta/', ...STANDALONE]) {
+      for (const url of ['/', ...STANDALONE]) {
         const p = await ctx.newPage();
         await p.setViewportSize({ width, height: 900 });
         await p.goto(`${ORIGIN}${url}`, { waitUntil: 'networkidle' });
@@ -1063,19 +1101,19 @@ async function main() {
         await p.evaluate(() => document.fonts.ready);
         pages[url] = { p, geo: await p.evaluate(headerGeometry) };
       }
-      const b = pages['/beta/'].geo;
+      const b = pages['/'].geo;
       for (const url of STANDALONE) {
         const e = pages[url].geo;
         const diff = Object.keys(b).filter((k) => k !== 'current' && JSON.stringify(b[k]) !== JSON.stringify(e[k]));
-        check(!diff.length, `at ${width}px the ${url} header matches /beta/'s${diff.length ? ` — differs in ${diff.map((k) => `${k}: ${JSON.stringify(b[k])} vs ${JSON.stringify(e[k])}`).join('; ')}` : ''}`);
+        check(!diff.length, `at ${width}px the ${url} header matches Home's${diff.length ? ` — differs in ${diff.map((k) => `${k}: ${JSON.stringify(b[k])} vs ${JSON.stringify(e[k])}`).join('; ')}` : ''}`);
       }
       const est = pages['/estimate/'].p;
       if (width === 1280) {
-        const current = ['/beta/', ...STANDALONE].map((u) => pages[u].geo.current);
+        const current = ['/', ...STANDALONE].map((u) => pages[u].geo.current);
         check(JSON.stringify(current) === JSON.stringify(['Home', null, 'About', 'Contact']), `…the page shown is underlined: Home, nothing on /estimate/, About, Contact (${current.join(', ')})`);
         for (const url of STANDALONE) {
           const hrefs = await pages[url].p.$$eval('header nav a', (as) => as.map((a) => `${a.textContent.trim()}=${a.getAttribute('href')}`).join(' '));
-          check(hrefs === 'Home=/beta/ About=/about/ Contact=/contact/', `${url}: header links lead to the main site, no "Estimate Fare" or How It Works (${hrefs})`);
+          check(hrefs === 'Home=/ About=/about/ Contact=/contact/', `${url}: header links lead to the main site, no "Estimate Fare" or How It Works (${hrefs})`);
         }
         await est.screenshot({ path: path.join(SHOTS, 'estimate-header.png'), clip: { x: 0, y: 0, width, height: 90 } });
       } else {
@@ -1084,10 +1122,10 @@ async function main() {
           // The menu fades up over 250ms; measure where it settles.
           await p.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'), null, { timeout: 5000 }).catch(() => {});
         }
-        const bm = await pages['/beta/'].p.evaluate(menuGeometry);
+        const bm = await pages['/'].p.evaluate(menuGeometry);
         for (const url of STANDALONE) {
           const em = await pages[url].p.evaluate(menuGeometry);
-          check(!!em && JSON.stringify(bm) === JSON.stringify(em), `${url}: the phone menu matches /beta/'s (${(em || []).map((x) => x.split('@')[0]).join(', ')})`);
+          check(!!em && JSON.stringify(bm) === JSON.stringify(em), `${url}: the phone menu matches Home's (${(em || []).map((x) => x.split('@')[0]).join(', ')})`);
         }
         await est.screenshot({ path: path.join(SHOTS, 'estimate-menu.png') });
         await est.keyboard.press('Escape');
@@ -1101,15 +1139,15 @@ async function main() {
       for (const { p } of Object.values(pages)) await p.close();
     }
 
-    // Phone width: the two pages as a visitor on a phone sees them.
-    for (const url of ['/about/', '/contact/']) {
+    // Phone width: the pages as a visitor on a phone sees them.
+    for (const url of ['/', '/about/', '/contact/', '/chandigarh/']) {
       const m = await ctx.newPage();
       await m.setViewportSize({ width: 390, height: 844 });
       await m.goto(`${ORIGIN}${url}`, { waitUntil: 'networkidle' });
       await m.evaluate(() => document.fonts.ready);
       const wide = await m.evaluate(() => document.documentElement.scrollWidth);
       check(wide <= 390, `${url} fits a 390px phone without sideways scrolling (${wide}px)`);
-      await m.screenshot({ path: path.join(SHOTS, `${url.replaceAll('/', '')}-mobile.png`), fullPage: true });
+      await m.screenshot({ path: path.join(SHOTS, `${url.replaceAll('/', '') || 'home'}-mobile.png`), fullPage: true });
       await m.close();
     }
 
@@ -1163,6 +1201,8 @@ async function main() {
     const buddySent = eventsNamed('buddy_interest_submitted').map((e) => `${e.d?.type}:${e.d?.language}`).sort().join();
     const citySwitched = eventsNamed('city_switched').map((e) => `${e.d?.from}→${e.d?.to}`).join();
     const openedFrom = eventsNamed('estimator_opened').filter((e) => e.d?.city).map((e) => `${e.d.city}:${e.d.entry}`).join();
+    const waClicks = eventsNamed('buddy_whatsapp_clicked').map((e) => `${e.d?.source}:${e.d?.page}:${e.d?.language}`).join();
+    check(waClicks === 'apply_form:contact:en' && !stored.includes('9056245656'), `analytics: buddy_whatsapp_clicked says where, and not the number (${waClicks})`);
     check(buddyLangs === 'en,hi' && buddySent === 'agency:hi,individual:en' && citySwitched === 'chandigarh→mohali' && openedFrom === 'chandigarh:one',
       `analytics: buddy_language_changed (${buddyLangs}), buddy_interest_submitted with its language (${buddySent}), city_switched (${citySwitched}), estimator_opened from a city page (${openedFrom})`);
 
@@ -1232,6 +1272,18 @@ async function main() {
       check(await notice.waitFor({ timeout: 10000 }).then(() => true).catch(() => false) && /cookies/i.test(await notice.textContent()), 'a first visit sees the cookie notice');
       check(await notice.getByRole('link', { name: 'Privacy Policy' }).getAttribute('href') === '/privacy/', 'P06: the notice links the Privacy Policy');
       await f.screenshot({ path: path.join(SHOTS, 'cookie-notice.png') });
+      // At the very end of a page, the footer's last links clear the notice (they can be tapped).
+      const tappable = async () => f.evaluate(() => {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+        const links = [...document.querySelectorAll('footer .rb-footer__col:last-child a')];
+        return links.map((a) => { const b = a.getBoundingClientRect(); return a.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); });
+      });
+      const under = [];
+      for (const [width, height] of [[320, 568], [360, 640], [390, 844]]) {
+        await f.setViewportSize({ width, height });
+        under.push(...await tappable());
+      }
+      check(under.length === 9 && under.every(Boolean), `on phones of 320, 360 and 390px the notice covers none of the footer's last links (${under.filter(Boolean).length} of ${under.length} can be tapped)`);
       const jar = async () => Object.fromEntries((await fresh.cookies()).map((c) => [c.name, decodeURIComponent(c.value)]));
       let c = await jar();
       const ft = JSON.parse(c.rb_ft || '{}');
@@ -1239,7 +1291,7 @@ async function main() {
         && ft.utm_term === 'drivers' && ft.utm_content === 'v2' && ft.landing_page === '/about/' && (await fresh.cookies()).find((k) => k.name === 'visitor_id')?.expires > Date.now() / 1000 + 360 * 86400,
         `the visitor_id cookie (12 months) and the first touch: all five utm values and the landing page (${c.rb_ft})`);
       await notice.getByRole('button', { name: 'OK' }).click();
-      check(await f.locator('#rb-cookie').count() === 0, 'OK puts the notice away');
+      check(await f.locator('#rb-cookie').count() === 0 && await f.evaluate(() => getComputedStyle(document.querySelector('.rb-footer')).paddingBottom) === '32px', 'OK puts the notice away, and the room the footer kept for it');
       await f.locator('footer').getByRole('link', { name: 'Contact' }).click();
       await f.waitForURL('**/contact/**', { timeout: 15000 }).catch(() => {});
       const next = new URL(f.url());
@@ -1286,7 +1338,7 @@ async function main() {
     const plain = await startDev({ port: PORT, password: ADMIN_PASSWORD });
     try {
       const off = await ctx.newPage();
-      await off.goto(`${ORIGIN}/beta/`, { waitUntil: 'networkidle' });
+      await off.goto(`${ORIGIN}/`, { waitUntil: 'networkidle' });
       await off.getByRole('button', { name: 'Join the Waitlist' }).first().click();
       const d = off.getByRole('dialog', { name: 'Join the waitlist' });
       await off.fill('#rb-wl-phone', '9811100031');

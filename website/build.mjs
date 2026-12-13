@@ -1,9 +1,7 @@
 /**
  * Assembles dist/ — the directory Cloudflare serves.
  *
- *   dist/index.html      holding page, "Coming soon" (from src/)
- *   dist/beta/           Home (src/home): the site's home page while the root
- *                        says "Coming soon" — every page's logo and "Home" lead here
+ *   dist/index.html      Home (src/home) — every page's logo and "Home" lead here
  *   dist/estimate/       the fare estimator: React page precompiled with esbuild
  *   dist/about/          About and Contact: static pages (src/about, src/contact),
  *   dist/contact/          with the closing band and footer filled in from src/shared
@@ -25,8 +23,8 @@
  * reads — compiled into /estimate/ and the city pages, so a rate changes in one
  * place for every platform.
  *
- * Every page — holding page, Home, estimator, About, Contact, the city and
- * legal pages — also gets the site's own analytics, src/site.js, served as
+ * Every page — Home, estimator, About, Contact, the city and legal pages —
+ * also gets the site's own analytics, src/site.js, served as
  * /site.js.
  *
  * The scripts and stylesheet built here (VERSIONED) are asked for by their
@@ -53,11 +51,10 @@ const SRC = path.join(HERE, 'src');
 // The design system (_ds) and the photos (assets/).
 const CANVAS = path.join(HERE, '..', 'Webpage');
 const OUT = path.join(HERE, 'dist');
-const BETA = path.join(OUT, 'beta');
 
-// Where Home lives (src/home), until it moves to the root. Every page's logo,
-// header and footer link here (__HOME__).
-const HOME = '/beta/';
+// Where Home lives (src/home). Every page's logo, header and footer link here
+// (__HOME__). Its address before the cut-over, /beta/, is sent on by the Worker.
+const HOME = '/';
 // The static pages built from src/<name>/index.html, beside the estimator.
 const PAGES = ['about', 'contact', 'privacy', 'terms', 'partner/terms'];
 // Source folders that are not copied as they are: each is built below.
@@ -173,7 +170,7 @@ function mapsKey() {
   if (!key && ci) {
     throw new Error('GOOGLE_MAPS_BROWSER_KEY is not set. Add it under Workers → Settings → Build → Variables; the estimator cannot ship without it.');
   }
-  if (!key) console.warn('  ! GOOGLE_MAPS_BROWSER_KEY not set — /estimate/ will build but Maps will not load (fine for the holding page).');
+  if (!key) console.warn('  ! GOOGLE_MAPS_BROWSER_KEY not set — /estimate/ will build but Maps will not load (fine for the other pages).');
   return key;
 }
 
@@ -201,13 +198,11 @@ async function main() {
   const { CITY_IMAGES, CITY_PAGES, cityPage, cityRoutes, cityTips, measuredRoutes } = await loadCities();
 
   await rm(OUT, { recursive: true, force: true });
-  await mkdir(BETA, { recursive: true });
+  await mkdir(OUT, { recursive: true });
 
-  // 1. Holding page, _headers, robots.txt, sitemap.xml, site.js.
+  // 1. _headers, robots.txt, sitemap.xml, the logomark, site.js.
   const built = BUILT.map((d) => path.join(SRC, d));
   await cp(SRC, OUT, { recursive: true, filter: (s) => !built.some((d) => s === d || s.startsWith(d + path.sep)) });
-  const holding = path.join(OUT, 'index.html');
-  await writeFile(holding, withSiteScript(await fillPartials(await readFile(holding, 'utf8')), 'the holding page'));
   const site = await transform(await readFile(path.join(SRC, 'site.js'), 'utf8'), { minify: true, target: 'es2019', legalComments: 'none' });
   await writeFile(path.join(OUT, 'site.js'), site.code);
 
@@ -236,8 +231,8 @@ async function main() {
     define: { ...jsx.define, __GOOGLE_MAPS_BROWSER_KEY__: JSON.stringify(key) },
   });
 
-  // 3a. Home (src/home), at /beta/ while the root says "Coming soon".
-  await writeFile(path.join(BETA, 'index.html'), await standalone(await readFile(path.join(SRC, 'home', 'index.html'), 'utf8'), 'Home', dsDir));
+  // 3a. Home (src/home), at the root.
+  await writeFile(path.join(OUT, 'index.html'), await standalone(await readFile(path.join(SRC, 'home', 'index.html'), 'utf8'), 'Home', dsDir));
 
   // 3b. About, Contact and the legal pages: static pages, and the script for
   //     their header, pop-ups and forms; the stylesheet they all share; the

@@ -1,6 +1,6 @@
 /* global React, ReactDOM */
 /**
- * Home (/beta/), /about/, /contact/, the legal pages and the city pages are
+ * Home (/), /about/, /contact/, the legal pages and the city pages are
  * static pages (src/home, src/about, src/contact, src/cities …). This adds what
  * needs a script: the site header (with a city page's city menu), the "Join
  * the Waitlist" pop-up behind every [data-rb-waitlist] button, the Contact

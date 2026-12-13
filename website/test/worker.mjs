@@ -192,14 +192,17 @@ function analyticsUnits() {
       { n: 'place_refused', p: '/estimate/', d: { kind: 'pickup', area: 'Connaught Place', city: 'New Delhi' } },
     ] },
     { vid: 'C', device: 'Phone', city: 'Panchkula', events: [{ n: 'pageview', p: '/estimate/', f: 1, r: '(internal)' }] },
+    // H: an old tagged link, /beta/?utm_source=flyer…#apply: Home sends it on to Contact, so it arrives from our own page, its tags along.
+    { vid: 'H', device: 'Phone', city: 'Kharar', events: [{ n: 'page_view', p: '/contact/#apply', f: 1, r: '(internal)', u: { source: 'flyer', medium: 'group', campaign: 'launch' } }] },
     // E's page view never arrived, but a fare did: E still reached every step before it.
     { vid: 'E', device: 'Phone', city: 'Zirakpur', events: [{ n: 'estimate_completed', p: '/estimate/', d: { trip: 'round', dest_city: 'Manali', fare: 6200 } }] },
     // Another day: not part of this one's totals.
     { day: '2026-09-25', vid: 'D', device: 'Phone', city: 'Delhi', events: [{ n: 'pageview', p: '/', f: 1 }] },
   ], '2026-09-26').map(([m, k, v]) => [`${m}|${k}`, v]));
   const got = (k) => totals.get(k) || 0;
-  same([got('visitors|'), got('pageviews|'), got('page_views|/estimate/'), got('page_visitors|/estimate/')].join(' '), '4 3 2 2', 'a day: visitors, views, per page');
+  same([got('visitors|'), got('pageviews|'), got('page_views|/estimate/'), got('page_visitors|/estimate/')].join(' '), '5 4 2 2', 'a day: visitors, views, per page');
   same([got('source|Instagram'), got('source|WhatsApp'), got(`source|${DIRECT}`), got('campaign|whatsapp\tgroup\tdrivers')].join(' '), '1 1 2 1', 'a day: sources and the campaign');
+  same([got('source|flyer'), got('campaign|flyer\tgroup\tlaunch')].join(' '), '1 1', 'a day: a campaign counts through an old link that Home sends on');
   same(['1 opened', '2 started', '3 saw a fare', '4 joined the waitlist'].map((s) => got(`funnel_estimate|${s}`)).join(' '), '3 2 2 1', 'a day: the estimator funnel, in people; a later step implies the earlier ones');
   same([got('funnel_buddy|1 opened the form'), got('funnel_buddy|2 sent it'), got('buddy_source|WhatsApp'), got('signup_source|Instagram')].join(' '), '1 1 1 1', 'a day: partner recruitment and who signed up from where');
   same([got('dest|Shimla'), got('pickup|Sector 17, Chandigarh'), got('trip|One way'), got('ahead|1–3 days ahead'), got('weekday|Saturday'), got('fare_sum|'), got('km_sum|')].join(' '), '1 1 1 1 1 7811 114', 'a day: what was priced');
@@ -320,7 +323,7 @@ async function endpoints() {
   const dev = await startDev({ port: 8787, password: PASSWORD, vars: { RB_TEST: '1', OTP_OFF: '1' } });
   const B = dev.base;
   try {
-    for (const [p, want] of [['/', 200], ['/beta/', 200], ['/estimate/', 200], ['/about/', 200], ['/contact/', 200], ['/sitemap.xml', 200], ['/no-such-page', 404]]) {
+    for (const [p, want] of [['/', 200], ['/estimate/', 200], ['/about/', 200], ['/contact/', 200], ['/sitemap.xml', 200], ['/no-such-page', 404]]) {
       same((await raw(B, { path: p })).status, want, `static site still served: ${p}`);
     }
     // DS03: the city pages, and the other ways their addresses get typed, sent on for good.
@@ -339,7 +342,21 @@ async function endpoints() {
       const r = await raw(B, { path: from });
       check(r.status === 301 && r.headers.location === to, `${from} goes to ${to} for good (${r.status} ${r.headers.location || ''})`);
     }
-    same((await raw(B, { path: '/buddy/' })).status, 404, '…and nothing else under /buddy/ moved');
+    same((await raw(B, { path: '/buddy/jobs/' })).status, 404, '…and nothing else under /buddy/ moved');
+    // W12: Home is the root, for search engines too; /beta/, its address before, goes there for good, and /buddy opens the partner application.
+    const home = await raw(B, { path: '/' });
+    check(/<body data-page="home">/.test(home.text) && !/noindex|Coming soon/.test(home.text) && !home.headers['x-robots-tag'] && home.headers['cache-control'] === 'no-cache',
+      'Home is at /, open to search engines and checked on each visit; no holding page');
+    for (const [from, to] of [
+      ['/beta/', '/'], ['/beta', '/'], ['/Beta/?utm_source=whatsapp&utm_medium=group', '/?utm_source=whatsapp&utm_medium=group'],
+      ['/buddy', '/contact/#apply'], ['/buddy/', '/contact/#apply'], ['/Buddy?utm_source=flyer', '/contact/?utm_source=flyer#apply'],
+    ]) {
+      const r = await raw(B, { path: from });
+      check(r.status === 301 && r.headers.location === to, `${from} goes to ${to} for good (${r.status} ${r.headers.location || ''})`);
+    }
+    same((await raw(B, { path: '/betas/' })).status, 404, '…and only /beta/ itself');
+    same((await raw(B, { path: '/robots.txt' })).text.replace(/\s+/g, ' ').trim(), 'User-agent: * Allow: / Sitemap: https://justdrivers.in/sitemap.xml', 'robots.txt closes no page to search engines, and names the sitemap');
+    check((await raw(B, { path: '/sitemap.xml' })).text.includes('<loc>https://justdrivers.in/</loc>'), 'the sitemap lists Home at the root');
     const bare = await raw(B, { path: '/kharar' });
     check([301, 307, 308].includes(bare.status) && bare.headers.location === '/kharar/', `/kharar goes to /kharar/ (${bare.status} ${bare.headers.location || ''})`);
     same((await raw(B, { path: '/chandigarhh' })).status, 404, 'a near miss is still not found');
@@ -494,8 +511,8 @@ async function endpoints() {
     same(tries.join(' '), Array(10).fill(401).join(' '), 'ten wrong passwords from one network…');
     same((await admin(B, '/admin', { ip: '203.0.113.9' })).status, 429, '…lock that network out for an hour, right password or not');
     same((await admin(B, '/admin', { ip: '203.0.113.10' })).status, 200, 'other networks are unaffected');
-    const insecure = await raw(B, { path: '/admin', headers: { Host: 'www.ridebuddy.co.in' } });
-    // wrangler dev rewrites the Location host back to its own http origin; on Cloudflare it is https://www.ridebuddy.co.in/admin.
+    const insecure = await raw(B, { path: '/admin', headers: { Host: 'www.justdrivers.in' } });
+    // wrangler dev rewrites the Location host back to its own http origin; on Cloudflare it is https://www.justdrivers.in/admin.
     check(insecure.status === 301 && /\/admin$/.test(insecure.headers.location || ''), `plain-HTTP admin redirects to HTTPS (${insecure.status})`);
 
     // The flood cap: 20 per network per hour, both forms together.
@@ -568,7 +585,10 @@ async function analytics() {
     check(/Opened the estimate page 1 Started filling it in 100% of the step before 1 Saw a fare 100% of the step before 1 Joined the waitlist there 100% of the step before 1 /.test(w), 'the estimator funnel');
     check(/Google 1/.test(w) && /WhatsApp 1/.test(w) && /Direct or an app 1/.test(w) && /whatsapp \/ group \/ launch 1/.test(w), 'sources and the campaign');
     check(/Shimla 1/.test(w) && /Sector 17, Chandigarh 1/.test(w) && /Average fare shown: ₹1,611/.test(w), 'what was priced');
-    check(/Mistyped phone number \(Contact page\) 1/.test(w) && /Holding page \(\/\) 1/.test(w) && /Contact 1/.test(w), 'problems and pages');
+    check(/Mistyped phone number \(Contact page\) 1/.test(w) && / Home 1 /.test(w) && /Home \(at \/beta\/, before it moved\) 1/.test(w) && /Contact 1/.test(w), 'problems and pages, Home under its address now and the one before');
+    check(w.includes('Before Home moved to /, that address was the “Coming soon” page'), '…with a note while the days shown include /beta/');
+    const linkPages = [...week.text.matchAll(/<option value="(\/[^"]*)"[^>]*>([^<]+)</g)].map((m) => `${m[1]} ${m[2]}`);
+    check(linkPages[0] === '/ Home' && !linkPages.some((p) => /beta|Holding/.test(p)), `the campaign link maker offers Home at the root, and no page that is gone (${linkPages.slice(0, 3).join(', ')} …)`);
     check(!week.text.includes('<script>alert') && week.text.includes('&#60;script&#62;alert(1)&#60;/script&#62;'), 'a label sent in a beacon is shown escaped, never run');
     check(/script-src 'nonce-[0-9a-f]{32}'/.test(week.headers['content-security-policy'] || '') && week.text.includes(`<script nonce="${(week.headers['content-security-policy'].match(/nonce-([0-9a-f]{32})/) || [])[1]}">`),
       'the page runs only its own script (CSP nonce)');

@@ -134,7 +134,7 @@ const card = (title, sub, body, { id = '', wide = false } = {}) => `
   </section>`;
 
 const pageName = (p) => ({
-  '/': 'Holding page (/)', '/beta/': 'Home (/beta/)', '/estimate/': 'Estimate', '/about/': 'About', '/contact/': 'Contact',
+  '/': 'Home', '/beta/': 'Home (at /beta/, before it moved)', '/estimate/': 'Estimate', '/about/': 'About', '/contact/': 'Contact',
   '/contact/#apply': 'Apply to Drive (link)',
   ...Object.fromEntries(CITIES.map((c) => [`/${c.slug}/`, c.name])),
   // Before About, Contact and the partner form had pages of their own.
@@ -150,8 +150,8 @@ const FARES = ['Under ₹1,000', '₹1,000–1,999', '₹2,000–4,999', '₹5,0
 const HOURS = ['Before 6 am', 'Morning, 6–12', 'Afternoon, 12–5 pm', 'Evening, 5–10 pm', 'Night, after 10 pm'];
 const WEEK = [...WEEKDAYS.slice(1), WEEKDAYS[0]];
 export const LINK_PAGES = [
-  ['/beta/', 'Home'], ['/estimate/', 'Estimate'], ['/contact/#apply', 'Apply to Drive'], ['/about/', 'About'], ['/contact/', 'Contact'],
-  ...CITIES.map((c) => [`/${c.slug}/`, c.name]), ['/', 'Holding page'],
+  ['/', 'Home'], ['/estimate/', 'Estimate'], ['/contact/#apply', 'Apply to Drive'], ['/about/', 'About'], ['/contact/', 'Contact'],
+  ...CITIES.map((c) => [`/${c.slug}/`, c.name]),
 ];
 
 /**
@@ -297,7 +297,7 @@ export function renderDashboard(v) {
       <h3>Where applicants came from</h3>${barTable(rows(t, 'buddy_source'), { head: ['Source', 'People'], empty: 'No applications sent in this period yet.' })}`)}
     ${card('Where visitors come from', `“${DIRECT}”: typed in, a bookmark, or a link opened from an app such as WhatsApp, which hides where it came from.`,
       barTable(rows(t, 'source'), { head: ['Source', 'Visitors'] }) + `<h3>Who joined the waitlist, by source</h3>${barTable(rows(t, 'signup_source'), { head: ['Source', 'People'], empty: 'No waitlist signups in this period yet.' })}`)}
-    ${card('Pages', 'Views, busiest first.', barTable(rows(t, 'page_views'), { head: ['Page', 'Views'], label: (p) => h(pageName(p)) }))}
+    ${card('Pages', `Views, busiest first.${rows(t, 'page_views').some(([p]) => p.startsWith('/beta/')) ? ' Before Home moved to /, that address was the “Coming soon” page: its views, clicks and speed count as Home’s.' : ''}`, barTable(rows(t, 'page_views'), { head: ['Page', 'Views'], label: (p) => h(pageName(p)) }))}
     ${card('Campaign links', 'Visits through links made below.', barTable(campaigns, { head: ['Source / kind / campaign', 'Visitors'], empty: 'No tagged links used in this period yet.' }))}
     ${card('Phones or computers', '', barTable(rows(t, 'device'), { head: ['Device', 'Visitors'] }) + `<h3>Cities</h3>${barTable(rows(t, 'city'), { head: ['City', 'Visitors'], limit: 8 })}<p class="note">From the visitor's internet connection, so mobile data often shows a nearby big city.</p>`)}
   </div>

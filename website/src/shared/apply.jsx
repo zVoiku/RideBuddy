@@ -7,14 +7,14 @@
  * Worker normalises the number and has the final word on every field.
  *
  * Get OTP stays greyed until every field is right and the consent is ticked;
- * a field left wrong says why as the applicant leaves it. The code goes in six
- * boxes, then Verify & Submit.
+ * a field left wrong says why as the applicant leaves it. The code goes in the
+ * one code box every form uses, then Verify & Submit.
  */
 import {
   BUDDY_COPY, CONSENT_VERSION, LANG_NAMES, WHATSAPP_GLYPH, getBuddyLang, onBuddyLang, setBuddyLang, whatsappUrl,
 } from './buddy.mjs';
 import {
-  Button, Chip, Dialog, DialogHead, Done, Honeypot, Input, MOBILE, OtpBoxes, PRIVACY, PhoneField, TERMS, track, useCodeForm,
+  Button, Chip, CodeField, Dialog, DialogHead, Done, Honeypot, Input, MOBILE, PRIVACY, PhoneField, TERMS, track, useCodeForm,
 } from './ui.jsx';
 
 const { useState, useRef, useEffect } = React;
@@ -181,7 +181,7 @@ export function ApplyPopup({ open, onClose }) {
               <span>{T.codeSent(last3)}</span>
               <button type="button" className="rb-linkbtn" onClick={f.changeNumber}>{T.changeNumber}</button>
             </div>
-            <OtpBoxes id={f.codeId} value={f.code} onChange={f.setCode} error={codeError || undefined} label={T.otpGroup} />
+            <CodeField id={f.codeId} value={f.code} onChange={f.setCode} error={codeError || undefined} label={T.codeLabel} />
             <Button size="lg" onClick={() => send(f.code)} disabled={f.sending || f.code.length !== 6}>{agency ? T.verifyAg : T.verifyInd}</Button>
             <div className="rb-resend" aria-live="polite">
               {f.resendIn > 0 && f.pending !== 'resend'
