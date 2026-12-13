@@ -1,6 +1,10 @@
-# Hosting RideBuddy on ridebuddy.co.in (India-first)
+# Hosting RideBuddy on justdrivers.in (India-first)
 
-Decision record for putting a public website on `www.ridebuddy.co.in` and moving the
+> This is the original plan. The site itself runs on a Cloudflare **Worker** at
+> `justdrivers.in`, with `www` redirecting to it: `website/README.md`, "Deploying"
+> and "The addresses", says how it is set up.
+
+Decision record for putting a public website on `www.justdrivers.in` and moving the
 backend off localhost, with the assumption that **nearly all traffic originates in India**.
 
 ## TL;DR — the stack
@@ -8,8 +12,8 @@ backend off localhost, with the assumption that **nearly all traffic originates 
 | Layer | Pick | Cost (MVP) |
 |---|---|---|
 | Domain + DNS | **Cloudflare** (free plan, nameservers moved to CF) | ₹0 (domain ~₹700–1,200/yr) |
-| Marketing site `www.ridebuddy.co.in` | **Cloudflare Pages** — static, free, ~8 Indian PoPs | ₹0 |
-| API `api.ridebuddy.co.in` | **DigitalOcean App Platform, Bangalore (BLR1)** | ~$5/mo |
+| Marketing site `www.justdrivers.in` | **Cloudflare Pages** — static, free, ~8 Indian PoPs | ₹0 |
+| API `api.justdrivers.in` | **DigitalOcean App Platform, Bangalore (BLR1)** | ~$5/mo |
 | Database | **MongoDB Atlas, AWS Mumbai (`ap-south-1`)** | ₹0 on M0 |
 
 Total to go live: the domain, plus roughly **$5/month**. Everything stays inside India.
@@ -80,15 +84,15 @@ Indian 4G.
 
 Split them:
 
-- `www.ridebuddy.co.in` → a small hand-written static landing page (hero, how it
+- `www.justdrivers.in` → a small hand-written static landing page (hero, how it
   works, pricing, app store links, and the policy pages Razorpay demands).
-- `app.ridebuddy.co.in` (optional, later) → the Expo web export, if a browser booking
+- `app.justdrivers.in` (optional, later) → the Expo web export, if a browser booking
   flow is ever wanted.
 
 ## Setup order
 
-1. **DNS.** Move the `.co.in` nameservers to Cloudflare. Records:
-   - `ridebuddy.co.in` + `www` → Cloudflare Pages (proxied)
+1. **DNS.** Move the domain's nameservers to Cloudflare. Records:
+   - `justdrivers.in` + `www` → already set up, as `website/README.md` ("The addresses") describes; leave them
    - `api` → the App Platform hostname (proxied, so the origin IP stays hidden)
 2. **Database.** Create an Atlas cluster in **AWS `ap-south-1` (Mumbai)**. Set
    `USE_INMEMORY_DB=false` and point `MONGO_URL` at it — the in-memory store loses every
@@ -100,7 +104,7 @@ Split them:
    `allow_credentials=True` (line 1093). That pairing is fine while only the native apps
    call the API, but it is the exact combination browsers refuse for credentialed
    requests — so it breaks the moment a browser origin exists. Replace the wildcard with
-   an explicit list: `["https://ridebuddy.co.in", "https://www.ridebuddy.co.in"]`.
+   an explicit list: `["https://justdrivers.in", "https://www.justdrivers.in"]`.
    (Auth travels as an `Authorization: Bearer` header, not a cookie, so nothing else
    needs to change.)
 5. **Google Maps keys.** Split: the site has its own browser key
@@ -109,7 +113,7 @@ Split them:
    Restrict the apps' key by API, not by app: `frontend/src/maps.ts` calls Places
    (New), Routes and Geocoding with plain `fetch`, which sends no bundle ID or
    package name, so an iOS/Android app restriction would refuse search and routing.
-6. **Point the apps at production.** `EXPO_PUBLIC_BACKEND_URL=https://api.ridebuddy.co.in`
+6. **Point the apps at production.** `EXPO_PUBLIC_BACKEND_URL=https://api.justdrivers.in`
    in both `frontend/.env` and `RideBuddy-partner/.env`. These are baked in at Metro
    start / build time, so rebuild — don't just edit and reload.
 
@@ -124,13 +128,13 @@ Split them:
 
 ## The site
 
-`website/` builds what Cloudflare serves: a holding page at `/`, the fare
-estimator at `/estimate/` (the app's estimate flow on the web, Google Maps JS +
-the same fare engine as the backend), and the design-canvas beta at `/beta/`.
+`website/` builds what Cloudflare serves: Home at `/`, the fare estimator at
+`/estimate/` (the app's estimate flow on the web, Google Maps JS + the same
+fare engine as the backend), and About, Contact, the city and legal pages.
 A small Worker script (`website/worker/`) saves the site's forms — the client
 waitlist and Buddy applications — to Cloudflare D1, counts visits with the
-site's own cookieless analytics, and serves both back at `/admin` behind a
+site's own analytics, and serves both back at `/admin` behind a
 password: the lists as CSV, the numbers as a dashboard. Nothing is emailed and
 no third-party analytics are used.
-Deploy settings, the Google Maps browser key, the forms and the artboard build
-are documented in `website/README.md`.
+Deploy settings, the Google Maps browser key and the forms are documented in
+`website/README.md`.

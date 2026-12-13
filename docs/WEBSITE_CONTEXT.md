@@ -137,8 +137,8 @@ from these. All sixteen of the table's examples are asserted by
 - **There is no discount of any kind.** Fixed rate table, no dynamic pricing,
   no promo codes, no new-user offer. Do not invent one for the website.
 
-Exact customer-facing copy (Rate Table §2.4), shipped in the app and on the
-website's estimator, worth reusing verbatim:
+Exact customer-facing copy (Rate Table §2.4), shipped in the app (the website's
+estimator words its conditions as PRD 6.5 does: see `website/README.md`):
 
 > Includes 12 hours of your Buddy's time from pickup.
 > Includes your Buddy's food.

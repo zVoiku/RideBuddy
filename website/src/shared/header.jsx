@@ -1,9 +1,9 @@
 /* global React, __HOME__ */
 /**
- * The site header of every page but the holding page, as the JustDrivers
- * design draws it — logo with its beta tag, the pages, "Get an Estimate", and a
- * full-screen menu below 1120px — plus, on a city page, the city menu beside
- * the logo. Its styles are in shared/site.css.
+ * The site header of every page, as the JustDrivers design draws it — logo
+ * with its beta tag, the pages, "Get an Estimate", and a full-screen menu
+ * below 1120px — plus, on a city page, the city menu beside the logo. Its
+ * styles are in shared/site.css.
  */
 import { CITIES, CITY_GROUPS } from '../cities/list.mjs';
 import { Button, track } from './ui.jsx';

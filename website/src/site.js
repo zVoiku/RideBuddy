@@ -115,9 +115,12 @@
     ok.textContent = 'OK';
     ok.style.cssText = 'flex:0 0 auto;min-width:64px;min-height:44px;padding:0 18px;border:none;border-radius:12px;cursor:pointer;'
       + 'background:#F5F0E8;color:#1E1E1A;font:500 15px "DM Sans",system-ui,-apple-system,sans-serif';
-    ok.addEventListener('click', () => { setCookie('rb_cookie_ok', '1'); bar.remove(); });
+    // While the notice is up, the footer keeps its height free below its last links (site.css .rb-footer), or they would end under it on a phone.
+    const root = document.documentElement.style;
+    const room = () => root.setProperty('--rb-notice', `${bar.offsetHeight + 16}px`);
+    ok.addEventListener('click', () => { setCookie('rb_cookie_ok', '1'); bar.remove(); removeEventListener('resize', room); root.removeProperty('--rb-notice'); });
     bar.append(text, ok);
-    const show = () => document.body.appendChild(bar);
+    const show = () => { document.body.appendChild(bar); room(); addEventListener('resize', room); };
     if (document.body) show(); else addEventListener('DOMContentLoaded', show);
   }
 

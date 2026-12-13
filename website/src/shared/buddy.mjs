@@ -18,10 +18,11 @@
  */
 
 /**
- * JustDrivers' WhatsApp number for partner applications: country code and
- * number, digits only ("91XXXXXXXXXX"). Empty hides every "Apply on WhatsApp".
+ * JustDrivers' WhatsApp number for partner applications (in Phase 1 the number
+ * is for partners only): country code and number, digits only
+ * ("91XXXXXXXXXX"). Empty hides every "Apply on WhatsApp".
  */
-export const WHATSAPP_NUMBER = '';
+export const WHATSAPP_NUMBER = '919056245656';
 
 /**
  * The consent wording's version, saved with every partner application, until
@@ -40,7 +41,7 @@ export const BUDDY_COPY = {
     contactLine: 'पूरे उत्तर भारत में आउटस्टेशन ट्रिप, अपनी शर्तों पर।',
     cityLine: 'कोई जॉइनिंग फ़ीस नहीं। भत्ता पूरा आपको मिलेगा। पहली ट्रिप से बीमा।',
     applyBtn: 'पार्टनर बनने के लिए आवेदन करें', waBtn: 'WhatsApp पर आवेदन करें',
-    waAria: 'WhatsApp पर पार्टनर बनने के लिए आवेदन करें (WhatsApp खुलेगा)',
+    waAria: 'WhatsApp पर आवेदन करें और पार्टनर बनें (WhatsApp खुलेगा)',
     waFormLead: 'WhatsApp आसान लगता है?', waFormCta: 'चैट में आवेदन करें।',
     titleInd: 'JustDrivers पार्टनर बनने के लिए आवेदन करें।', titleAg: 'ड्राइवर एजेंसी के रूप में आवेदन करें।',
     subInd: 'शुरू करने के लिए बस चार जानकारी। आगे JustDrivers संभाल लेगा।',
@@ -63,7 +64,7 @@ export const BUDDY_COPY = {
     agreeA: 'मैं', privacy: 'प्राइवेसी पॉलिसी', and: 'और', terms: 'उपयोग की शर्तों', agreeB: ' से सहमत हूँ।',
     getOtp: 'OTP पाएँ', verifyNote: 'आवेदन भेजने के लिए अपना नंबर वेरिफ़ाई करें।',
     codeSent: (last3) => 'कोड +91 XXXXX XX' + last3 + ' पर भेजा गया।',
-    changeNumber: 'नंबर बदलें', otpGroup: '6 अंकों का कोड',
+    changeNumber: 'नंबर बदलें', codeLabel: '6 अंकों का कोड',
     verifyInd: 'वेरिफ़ाई करें और आवेदन भेजें', verifyAg: 'वेरिफ़ाई करें और एजेंसी आवेदन भेजें',
     resend: 'OTP दोबारा भेजें', resendIn: (ss) => '0:' + ss + ' में OTP दोबारा भेज सकते हैं',
     footerLink: 'पार्टनर बनें',
@@ -90,7 +91,7 @@ export const BUDDY_COPY = {
     contactLine: 'Outstation trips across North India, on your terms.',
     cityLine: 'No joining fee. Allowances paid in full to you. Insurance from your first trip.',
     applyBtn: 'Apply to Drive', waBtn: 'Apply on WhatsApp',
-    waAria: 'Apply to drive with JustDrivers on WhatsApp (opens WhatsApp)',
+    waAria: 'Apply on WhatsApp to drive with JustDrivers (opens WhatsApp)',
     waFormLead: 'Prefer WhatsApp?', waFormCta: 'Apply in a chat instead.',
     titleInd: 'Become a JustDrivers partner.', titleAg: 'Apply as a driver agency.',
     subInd: 'Four details to start. JustDrivers will take it from there.',
@@ -113,7 +114,7 @@ export const BUDDY_COPY = {
     agreeA: 'I agree to the', privacy: 'Privacy Policy', and: 'and', terms: 'Terms of Use', agreeB: '.',
     getOtp: 'Get OTP', verifyNote: 'Verify your number to submit the application.',
     codeSent: (last3) => 'Code sent to +91 XXXXX XX' + last3 + '.',
-    changeNumber: 'Change number', otpGroup: '6-digit code',
+    changeNumber: 'Change number', codeLabel: '6-digit code',
     verifyInd: 'Verify & Submit Application', verifyAg: 'Verify & Submit Agency Application',
     resend: 'Resend OTP', resendIn: (ss) => 'Resend OTP in 0:' + ss,
     footerLink: 'Drive with JustDrivers',

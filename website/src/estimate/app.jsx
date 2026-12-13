@@ -838,7 +838,7 @@ function App() {
     out.push({ text: "Includes your driver's food." });
     if (result.stay_included) out.push({ text: `Includes your driver's stay for ${result.stay_nights} ${result.stay_nights === 1 ? 'night' : 'nights'}.` });
     if (result.night_charge_applied) out.push({ text: `Includes a night charge. Your trip runs between ${fmtClock(FARE.night_start)} and ${fmtClock(FARE.night_end)}.` });
-    out.push({ text: 'Tolls are extra, paid by you on the road.', excluded: true });
+    out.push({ text: 'Fuel, tolls and parking are paid by you on the road.', excluded: true });
     out.push({ text: `Extra time is ${formatINR(FARE.extra_time_per_min)} a minute, added to the final fare.`, excluded: true });
     return out;
   })() : [];
@@ -849,7 +849,7 @@ function App() {
   return (
     <>
       <div className="rb-intro">
-        <h1>What will your trip cost.</h1>
+        <h1>Your fare, before you go.</h1>
         <p>Outstation trips from the Chandigarh Tricity, in your own car. Enter the route and see the fare.</p>
       </div>
       {mapsDown && <div className="rb-banner" role="alert">{mapsDown}</div>}
@@ -900,7 +900,7 @@ function App() {
                       <Chip selected={!stayArranged} onClick={() => setStayArranged(false)} data-rb-label="Arranging the stay: No">No</Chip>
                       <Chip selected={stayArranged} onClick={() => setStayArranged(true)} data-rb-label="Arranging the stay: Yes">Yes</Chip>
                     </div>
-                    <span className="rb-stay__hint">Many hotels provide driver stay at no cost.</span>
+                    <span className="rb-stay__hint">Many hotels give your driver a room at no cost.</span>
                   </div>
                 )}
 

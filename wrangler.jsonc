@@ -1,11 +1,12 @@
 {
-  // The Worker for ridebuddy.co.in: the site built by `npm run build` (which
+  // The Worker for justdrivers.in: the site built by `npm run build` (which
   // delegates to website/build.mjs), plus a small script for the two forms, the
   // site's own analytics and the password-protected /admin (website/worker/).
   //
   // Static files are served first; the script only sees requests no file
-  // matches (/api/*, /admin). Cloudflare Workers Builds runs from the
-  // repository root, so every path here is root-relative. See website/README.md.
+  // matches (/api/*, /admin, and old or misspelt addresses it sends on, such as
+  // /beta/ and /buddy). Cloudflare Workers Builds runs from the repository root,
+  // so every path here is root-relative. See website/README.md.
   "name": "ridebuddy",
   "compatibility_date": "2026-08-25",
   "main": "./website/worker/index.js",

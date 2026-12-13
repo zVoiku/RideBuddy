@@ -102,51 +102,22 @@ export function PhoneField({ id, value, onChange, error, onError, label = 'Mobil
 /**
  * The one-time code, as on every phone form of the site: one field rather than
  * six boxes, so a pasted or auto-filled code ("From Messages") lands whole.
+ * `label` names it in the form's language (the partner application's Hindi).
  */
-export function CodeField({ id, value, onChange, error }) {
-  return (
-    <div className="rb-field">
-      <label className="rb-label" htmlFor={id}>6-digit code</label>
-      <input id={id} className={'rb-code' + (error ? ' rb-code--error' : '')} type="text" inputMode="numeric" autoComplete="one-time-code"
-        pattern="[0-9]*" placeholder="••••••" value={value} onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))}
-        aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `${id}-err` : undefined} />
-      {error && <span className="rb-error-msg" id={`${id}-err`} role="alert">{error}</span>}
-    </div>
-  );
-}
-
-/**
- * The code as six boxes (the partner application, B02), drawn as the design
- * system's OtpInput draws them. One real field lies over the six, so the code
- * types in from the left box to the right, a pasted code or one filled in from
- * the SMS ("From Messages", autocomplete="one-time-code") lands whole, and
- * Backspace takes the last digit off — as every phone's keyboard expects.
- */
-export function OtpBoxes({ id, value, onChange, error, label }) {
-  const [focused, setFocused] = useState(false);
-  // A tap anywhere on the boxes puts the caret after the last digit.
-  const toEnd = (e) => { const n = e.target.value.length; if (e.target.selectionStart === e.target.selectionEnd) e.target.setSelectionRange(n, n); };
-  const change = (typed) => {
-    const digits = typed.replace(/\D/g, '');
-    // A whole code arriving on digits already there (pasted, or the SMS suggestion): that code, not the two run together.
-    if (digits.startsWith(value) && digits.length - value.length >= 6) onChange(digits.slice(value.length, value.length + 6));
-    else onChange(digits.slice(0, 6));
+export function CodeField({ id, value, onChange, error, label = '6-digit code' }) {
+  const change = (el) => {
+    const digits = (s) => s.replace(/\D/g, '');
+    // A whole code arriving on digits already there (pasted, or the SMS suggestion), wherever the caret was: that code, not the two run together.
+    const added = el.value.length - value.length;
+    const arrived = added >= 6 ? digits(el.value.slice(el.selectionStart - added, el.selectionStart)) : '';
+    onChange((arrived.length >= 6 ? arrived : digits(el.value)).slice(0, 6));
   };
   return (
     <div className="rb-field">
       <label className="rb-label" htmlFor={id}>{label}</label>
-      <div className={'rb-otp' + (error ? ' rb-otp--error' : '')}>
-        <input id={id} className="rb-otp__field" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*"
-          value={value} onChange={(e) => change(e.target.value)}
-          onFocus={(e) => { setFocused(true); toEnd(e); }} onBlur={() => setFocused(false)} onClick={toEnd}
-          aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `${id}-err` : undefined} />
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <span key={i} aria-hidden="true"
-            className={'rb-otp__box' + (value[i] ? ' rb-otp--filled' : '') + (focused && i === Math.min(value.length, 5) ? ' rb-otp--at' : '')}>
-            {value[i] || ''}
-          </span>
-        ))}
-      </div>
+      <input id={id} className={'rb-code' + (error ? ' rb-code--error' : '')} type="text" inputMode="numeric" autoComplete="one-time-code"
+        pattern="[0-9]*" placeholder="••••••" value={value} onChange={(e) => change(e.target)}
+        aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `${id}-err` : undefined} />
       {error && <span className="rb-error-msg" id={`${id}-err`} role="alert">{error}</span>}
     </div>
   );
